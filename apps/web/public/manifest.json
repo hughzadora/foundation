@@ -1,0 +1,9 @@
+{
+  "name": "Foundation",
+  "short_name": "Foundation",
+  "description": "An opinionated, upstream-first starting point for production-quality web applications.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#3157d5"
+}

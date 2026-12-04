@@ -2,18 +2,67 @@
 
 An opinionated, upstream-first starter for building production-quality software with AI-assisted engineering.
 
-Foundation is a project creation baseline, not an application framework, agent harness, project management platform, or ongoing dependency. A project inherits its standards and working starter at creation, then develops independently.
+Foundation is a creation-time project baseline, not an application framework, agent harness, project management platform, or ongoing dependency. A project inherits its standards and working starter at creation, then develops independently.
 
-The first complete starter targets full-stack web applications. Other projects inherit the general engineering principles without being forced into a web stack. Foundation itself must follow and demonstrate the same standards it offers to downstream projects.
+The first complete starter targets full-stack web applications. Other projects reuse the general engineering principles and their own appropriate tooling without inheriting an irrelevant web stack. Foundation itself dogfoods the same standards offered to downstream projects.
 
-## Start here
+## Quick start
 
-- [AGENTS.md](AGENTS.md) — engineering behavior, collaboration, and interaction rules for agents.
-- [Engineering standards](docs/standards.md) — technology choices, design system, implementation requirements, and observable delivery criteria.
+Requirements: Bun 1.4.5 and Node.js 22.12 or later.
+
+```sh
+bun install --frozen-lockfile
+bun run setup:browser
+bun run dev
+```
+
+Run the complete local verification suite:
+
+```sh
+bun run verify
+```
+
+The verification command runs formatting, lint, type checking, unit tests, a production build, and Chromium browser tests against the production preview (not the development server). Browser coverage includes keyboard navigation, clipboard success and failure recovery, mobile overflow, and automated WCAG 2.2 A/AA checks on desktop and mobile. Playwright requires its supported browser and operating-system libraries. If the browser cannot launch because system libraries are missing, use the official Playwright OS dependency instructions for your platform; no custom browser runtime is included.
+
+## Workspace
+
+```text
+apps/
+  web/                 TanStack Start application and browser tests
+packages/
+  ui/                  Shared shadcn/ui components and design tokens
+AGENTS.md              Engineering and agent interaction standards
+docs/standards.md      Technology, design, and quality standards
+turbo.json             Turborepo task graph
+```
+
+The web scaffold was created with the official shadcn/ui CLI using its TanStack Start monorepo template and Base UI primitives. Foundation does not maintain a custom project generator.
+
+## Included by default
+
+- Bun workspaces and Turborepo
+- React, TypeScript, Vite 8, TanStack Start and Router
+- shadcn/ui with Base UI, Tailwind CSS v4, Motion, and Geist
+- Oxlint, Oxfmt, TypeScript checking, Vitest, Playwright, and axe-core accessibility checks
+- A shared UI package with accessible button, badge, card, and tabs components
+- Third-party license notices for direct application dependencies
+- Local-first agent instructions and a responsive example application
+
+Hono, Zod, TanStack Query, Drizzle, Better Auth, and Cloudflare services are documented options, not preinstalled obligations. Add them only when a product requirement needs them.
+
+## Project independence
+
+A project created from Foundation owns its code, configuration, data, infrastructure, and lifecycle. It does not need this repository, a Foundation service, Magpie, or a specific agent client at runtime. Use the upstream project directly when creating a new starter, then adapt the result to the product.
 
 ## Status
 
-The product definition and engineering standards are established. The runnable web starter, toolchain configuration, and its qualification are not yet implemented. Do not treat this repository as a verified starter until those artifacts exist and pass the documented checks.
+The first runnable web starter is implemented. Its current local verification covers formatting, lint, type checking, unit tests, production build, production-preview browser journeys, and automated accessibility checks. A clean-clone verification and independent review are still required. It is not yet marked as a GitHub Template Repository.
+
+## Standards
+
+- [AGENTS.md](AGENTS.md) — interaction, engineering, and collaboration rules.
+- [Engineering standards](docs/standards.md) — technology choices, design system, implementation requirements, and acceptance criteria.
+- [Third-party notices](THIRD-PARTY-NOTICES.md) — direct dependency license inventory and bundled notice files.
 
 ## License
 
