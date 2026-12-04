@@ -1,10 +1,10 @@
 # Foundation
 
-An opinionated, upstream-first starter for building production-quality software with AI-assisted engineering.
+An upstream-first web starter built on the official TanStack Start and Turborepo ecosystem.
 
-Foundation is a creation-time project baseline, not an application framework, agent harness, project management platform, or ongoing dependency. A project inherits its standards and working starter at creation, then develops independently.
+Foundation is a project template, not an application framework, agent harness, project management platform, or ongoing dependency. A project starts from its working web scaffold, then develops independently.
 
-The first complete starter targets full-stack web applications. Other projects reuse the general engineering principles and their own appropriate tooling without inheriting an irrelevant web stack. Foundation itself dogfoods the same standards offered to downstream projects.
+The starter targets full-stack web applications. Other project types should use their own appropriate native tooling rather than inherit an irrelevant web stack. Personal engineering preferences are maintained separately in Foundation Skills.
 
 ## Quick start
 
@@ -31,8 +31,7 @@ apps/
   web/                 TanStack Start application and browser tests
 packages/
   ui/                  Shared shadcn/ui components and design tokens
-AGENTS.md              Engineering and agent interaction standards
-docs/standards.md      Technology, design, and quality standards
+AGENTS.md              Repository-specific contribution guidance
 turbo.json             Turborepo task graph
 ```
 
@@ -46,9 +45,9 @@ The web scaffold was created with the official shadcn/ui CLI using its TanStack 
 - Oxlint, Oxfmt, TypeScript checking, Vitest, Playwright, and axe-core accessibility checks
 - A shared UI package with accessible button, badge, card, and tabs components
 - Third-party license notices for application and browser-build dependencies
-- Local-first agent instructions and a responsive example application
+- Minimal repository guidance and a responsive example application
 
-Hono, Zod, TanStack Query, Drizzle, Better Auth, and Cloudflare services are documented options, not preinstalled obligations. Add them only when a product requirement needs them.
+Hono, Zod, TanStack Query, Drizzle, Better Auth, and Cloudflare services are not preinstalled obligations. Add them only when a product requirement needs them and qualify the current upstream integration.
 
 ## Project independence
 
@@ -58,10 +57,19 @@ A project created from Foundation owns its code, configuration, data, infrastruc
 
 The runnable web starter has passed a fresh-clone install, the complete `bun run verify` suite, and `bun audit`. The repository is prepared for use as a GitHub Template Repository.
 
-## Standards
+## Companion skills
 
-- [AGENTS.md](AGENTS.md) — interaction, engineering, and collaboration rules.
-- [Engineering standards](docs/standards.md) — technology choices, design system, implementation requirements, and acceptance criteria.
+Personal engineering preferences and reusable ideation workflows are maintained separately in [Foundation Skills](https://github.com/hughzadora/foundation-skills). Install only the skills you want with the standard Skills CLI:
+
+```sh
+npx skills add hughzadora/foundation-skills --skill foundation
+npx skills add hughzadora/foundation-skills --skill brainstorming --skill grilling
+```
+
+These skills are optional. The starter works independently without an agent client, a Skills installation, or a Foundation service.
+
+## Notices
+
 - [Third-party notices](THIRD-PARTY-NOTICES.md) — application and browser-build license inventory and bundled notice files.
 
 ## License

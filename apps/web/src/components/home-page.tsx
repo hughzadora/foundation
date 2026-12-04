@@ -200,7 +200,7 @@ export function HomePage() {
                 variant="outline"
               >
                 <span className="size-1.5 rounded-full bg-emerald-600" />
-                An opinionated starting point
+                An upstream-first starting point
               </Badge>
               <h1
                 className="mt-5 max-w-[37rem] text-[clamp(3.2rem,5.35vw,4.35rem)] leading-[1.035] font-semibold tracking-[-0.072em] text-balance max-sm:text-[clamp(2.9rem,11vw,4rem)]"
@@ -222,11 +222,11 @@ export function HomePage() {
                 </a>
                 <a
                   className="border-border bg-card hover:border-primary/30 hover:bg-accent inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors"
-                  href="https://github.com/hughzadora/foundation/blob/main/docs/standards.md"
+                  href="https://github.com/hughzadora/foundation-skills"
                   rel="noreferrer"
                   target="_blank"
                 >
-                  Read the standards <ArrowUpRight className="size-3.5" />
+                  Explore companion skills <ArrowUpRight className="size-3.5" />
                 </a>
               </div>
               <ul
