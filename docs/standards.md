@@ -12,27 +12,27 @@ The goal is fast delivery of useful, accessible, maintainable software under a l
 
 Use the following preferred choices for the web starter. Resolve exact compatible versions at implementation, pin them in normal manifests and the lockfile, and qualify the actual combination before declaring it ready. Prefer supported releases over blindly taking the newest version. Do not install unused capabilities in a new project.
 
-| Area | Preferred upstream | Adoption |
-| --- | --- | --- |
-| Monorepo | Turborepo + Bun workspaces | Default repository layout and native task graph |
-| Language | TypeScript | Strict type checking; domain types derived from their authoritative schemas where appropriate |
-| Package manager | Bun | One lockfile; frozen installation in CI |
-| Frontend | React + Vite 8 | Default web build and runtime targets supported by the selected framework |
-| Full-stack framework | TanStack Start, Router, Query | Native routing, server functions and server-state management where needed |
-| UI primitives and components | shadcn/ui with Base UI | Shared component foundation and accessible interaction primitives |
-| Styling and motion | Tailwind CSS v4 + Motion | Theme tokens; purposeful motion, used where it adds value |
-| HTTP API | Hono + Zod | Add when the product needs explicit HTTP endpoints; no competing router or validation layer |
-| Persistence | Drizzle ORM | Add when durable relational data is needed; use reviewed migrations |
-| Authentication | Better Auth | Add when accounts or sessions are needed; no handwritten authentication framework |
-| Lint | Oxc (Oxlint) | Native project-wide lint configuration |
-| Formatting | Oxc (Oxfmt) | One canonical formatter |
-| Type checking | Oxc (tsrs), subject to qualification | Preferred evaluation target; retain supported TypeScript checking until equivalence is verified |
-| Unit and integration tests | Vitest | Real behavior, isolated fixtures and focused regression tests |
-| Browser end-to-end tests | Playwright | Actual user journeys and browser verification |
-| Engineering method | pstack | Host-managed native skills and applicable playbooks |
-| SDD | GitHub Spec Kit | Native and optional for material feature complexity |
-| Collaboration and CI | GitHub Issues, PRs, Actions | One engineering coordination surface; deterministic CI |
-| AI services | Magpie | External host-managed model, provider, client, MCP and Skills configuration |
+| Area                         | Preferred upstream                   | Adoption                                                                                        |
+| ---------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Monorepo                     | Turborepo + Bun workspaces           | Default repository layout and native task graph                                                 |
+| Language                     | TypeScript                           | Strict type checking; domain types derived from their authoritative schemas where appropriate   |
+| Package manager              | Bun                                  | One lockfile; frozen installation in CI                                                         |
+| Frontend                     | React + Vite 8                       | Default web build and runtime targets supported by the selected framework                       |
+| Full-stack framework         | TanStack Start, Router, Query        | Native routing, server functions and server-state management where needed                       |
+| UI primitives and components | shadcn/ui with Base UI               | Shared component foundation and accessible interaction primitives                               |
+| Styling and motion           | Tailwind CSS v4 + Motion             | Theme tokens; purposeful motion, used where it adds value                                       |
+| HTTP API                     | Hono + Zod                           | Add when the product needs explicit HTTP endpoints; no competing router or validation layer     |
+| Persistence                  | Drizzle ORM                          | Add when durable relational data is needed; use reviewed migrations                             |
+| Authentication               | Better Auth                          | Add when accounts or sessions are needed; no handwritten authentication framework               |
+| Lint                         | Oxc (Oxlint)                         | Native project-wide lint configuration                                                          |
+| Formatting                   | Oxc (Oxfmt)                          | One canonical formatter                                                                         |
+| Type checking                | Oxc (tsrs), subject to qualification | Preferred evaluation target; retain supported TypeScript checking until equivalence is verified |
+| Unit and integration tests   | Vitest                               | Real behavior, isolated fixtures and focused regression tests                                   |
+| Browser end-to-end tests     | Playwright                           | Actual user journeys and browser verification                                                   |
+| Engineering method           | pstack                               | Host-managed native skills and applicable playbooks                                             |
+| SDD                          | GitHub Spec Kit                      | Native and optional for material feature complexity                                             |
+| Collaboration and CI         | GitHub Issues, PRs, Actions          | One engineering coordination surface; deterministic CI                                          |
+| AI services                  | Magpie                               | External host-managed model, provider, client, MCP and Skills configuration                     |
 
 Bun is the preferred package manager and local tool runner, not a reason to override a framework's supported build or production runtime. Cloudflare Workers use their own runtime. Use the native integrations and supported compatibility settings rather than creating a bridge.
 
@@ -64,14 +64,14 @@ All web projects start from the same component and interaction foundation, not a
 
 For suitable web applications and small web tools, prefer the native Cloudflare stack. Use the maintained Cloudflare Vite integration and Wrangler where the framework supports them. Start with the minimum required capabilities; the following are not mandatory dependencies.
 
-| Requirement | Preferred capability |
-| --- | --- |
-| Hosting and server execution | Workers, with static assets when appropriate |
-| Relational persistence | D1 + Drizzle |
-| Cache and suitable key-value workloads | KV |
-| Background work | Queues |
-| Object storage | R2 |
-| Transactional email or inbound routing | Cloudflare Email Service |
+| Requirement                            | Preferred capability                         |
+| -------------------------------------- | -------------------------------------------- |
+| Hosting and server execution           | Workers, with static assets when appropriate |
+| Relational persistence                 | D1 + Drizzle                                 |
+| Cache and suitable key-value workloads | KV                                           |
+| Background work                        | Queues                                       |
+| Object storage                         | R2                                           |
+| Transactional email or inbound routing | Cloudflare Email Service                     |
 
 Choose storage according to its consistency and transaction semantics. Never use an eventually consistent cache as authoritative state for correctness-sensitive data. Use documented binding types, local development fixtures, schema migrations, explicit failure handling, and native deployment configuration. Do not build a custom cloud abstraction simply to make every service look alike; keep application domain logic portable by isolating actual IO.
 
@@ -140,3 +140,25 @@ These are starting points for implementation, not substitute evidence for an int
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack)
 - [GitHub Spec Kit](https://github.com/github/spec-kit)
 - [Magpie](https://github.com/yetone/magpie)
+
+## Current starter implementation
+
+The initial application is based on the official shadcn/ui CLI TanStack Start monorepo scaffold, using the Base UI component base and the Nova visual preset. The scaffold is upstream-generated; Foundation does not maintain a custom generator. The repository currently contains one web app and one shared UI package. It intentionally does not preinstall a database, authentication system, standalone Hono service, or Cloudflare bindings without a product requirement.
+
+The first UI demonstrates the shared design tokens, accessible Base UI components, responsive layout, reduced-motion-aware transitions, quick-start interaction, and local-first workflow. It is an example route to replace when a consumer defines its own product, not a mandated brand or application layout.
+
+The current tested package set is pinned in the workspace manifests and Bun lockfile. The implementation baseline includes Bun 1.4.5, Turborepo 2.11.13, React 19.3.1, TypeScript 6.0.3, TanStack Start 1.170.0, TanStack Router 1.170.46, Vite 8.4.1, Tailwind CSS 4.3.5, Base UI 1.9.0, Motion 14.14.0, Oxlint 1.96.0, Oxfmt 0.81.0, Vitest 5.1.2, Playwright 1.65.2, and axe-core Playwright 4.14.1. These are a qualified initial set, not permission to update dependencies without compatibility checks.
+
+Type checking currently uses the supported TypeScript compiler. Oxc tsrs remains an evaluation target only: do not replace the authoritative checker until its TypeScript version compatibility, framework-generated types, diagnostics, and strict-mode behavior are verified against this workspace. Do not claim tsrs is active in the starter until then.
+
+The browser verification suite uses the official Playwright Chromium browser. A clean machine may need the documented operating-system browser libraries in addition to the browser download. Keep those system dependencies outside the repository; do not vendor a browser or add a project-specific runtime shim.
+
+The repository is not yet a GitHub Template Repository. Enable that designation only after a clean-clone install, complete local verification, desktop/mobile browser checks, automated accessibility checks, and independent review have passed on the exact committed revision.
+
+### Browser verification contract
+
+The Playwright suite starts Vite's production preview after the Turborepo build dependency completes. It must not silently reuse a development server or an unrelated process. Keep the browser journey assertions tied to observable behavior: navigation, keyboard-operable tabs, clipboard success and failure recovery, responsive overflow, and automated accessibility checks at desktop and mobile viewports. Automated axe results are a useful regression gate, not a substitute for manual accessibility review.
+
+### Dependency license review
+
+Keep third-party notices for direct application and browser-build dependencies in `THIRD-PARTY-NOTICES.md` and serve the corresponding license texts with the built application when their code, fonts, or generated CSS are redistributed. Use `bun pm licenses --prod` to inspect the full installed production dependency inventory, including transitive packages. Recheck licenses when the lockfile changes; a direct-dependency notice is not a substitute for reviewing the complete installed tree.

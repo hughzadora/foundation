@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 90,
+  "semi": false,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "sortTailwindcss": true,
+  "ignorePatterns": [
+    "apps/web/src/routeTree.gen.ts",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.output/**"
+  ]
+}
