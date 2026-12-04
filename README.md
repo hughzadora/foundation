@@ -56,7 +56,7 @@ A project created from Foundation owns its code, configuration, data, infrastruc
 
 ## Status
 
-The current branch revision has passed a fresh-clone install, the complete `bun run verify` suite, and `bun audit`. Two independent read-only review sessions identified and prompted fixes for gaps in licensing, onboarding, browser verification, reduced-motion support, semantic tokens, clipboard recovery, and Tabs orientation. Follow-up independent review of the remediation remains outstanding. This repository is not yet a GitHub Template Repository.
+The runnable web starter has passed a fresh-clone install, the complete `bun run verify` suite, and `bun audit`. The repository is prepared for use as a GitHub Template Repository.
 
 ## Standards
 
