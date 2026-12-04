@@ -28,6 +28,29 @@ Read [docs/standards.md](docs/standards.md) for the selected stack and quality c
 - Favor simple typed modules, one authoritative state owner, explicit error handling, maintained dependencies, safe migrations, and recovery. Migrate callers before deleting obsolete internal APIs. Preserve external contracts and user data when applicable. Avoid speculative extensibility and one-caller glue.
 - Use the project's declared package manager, lockfile, scripts, runtime, and CI. Pin tested versions through normal package management. Do not introduce paid services, additional frameworks, or custom build tooling without demonstrated need and authorization where required.
 
+## Efficient product delivery
+
+For substantial user-facing work, use this practical sequence:
+
+1. Clarify the user outcome and observable acceptance.
+2. Build the smallest quick prototype that can answer the important product question.
+3. For UI work, present a runnable or self-contained HTML visual prototype showing layout, hierarchy, interactions, and responsive states before production implementation. For non-visual work, use a small executable spike or concrete input/output examples instead of an irrelevant HTML mockup.
+4. Implement the working behavior in a focused first pass. Avoid routine comments and premature unit-test scaffolding at this stage; run the existing relevant regression tests to detect breakage. If a defect needs a regression test to reproduce or constrain a risky change, add it immediately rather than waiting.
+5. Run integration tests and exercise the actual user journey. Seek real user feedback for meaningful user-facing changes; never claim user testing when only an agent exercised the flow.
+6. Harden and simplify the implementation: remove prototype and diagnostic residue, reduce duplication, improve naming and structure, add focused unit tests for new logic and edge cases, and add comments only for non-obvious rationale or invariants.
+7. Re-run relevant regression, unit, integration, type, lint, build, and browser checks; inspect the final diff and obtain proportionate independent/manual review.
+8. Open a focused PR with evidence and known limitations.
+
+Small fixes, straightforward maintenance, and low-risk changes use one direct implementation-and-verification pass. Do not force the full sequence onto them. The staged workflow is not permission to merge untested new behavior: required tests and final verification must exist before the PR is considered complete.
+
+## Local terminal first
+
+- Spend model context on understanding, exploration, problem framing, design choices, diagnosis, and semantic review. Delegate deterministic and repeatable work to the local terminal: repository inventory, structural search, code generation, formatting, lint, type checking, tests, builds, browser automation, and artifact inspection. Do not manually reproduce a command's deterministic result in prose.
+- Run the repository's own commands locally first and fix local failures. GitHub Actions is a fallback when local execution is unavailable, a check depends on GitHub credentials/secrets or hosted runner behavior, an OS matrix is required, or the final remote status is authoritative. A green remote run does not excuse skipping available local checks.
+- Use the appropriate search layer: `fd` or file listing for paths, `rg` for literal text, and `ast-grep` (`>=0.51`) for syntax-aware structure and codemods when installed. Use `ast-grep outline` to map unfamiliar source directories or large files before opening implementation ranges; use `ast-grep run/scan` for AST queries. Outline is local syntax only, not a type resolver or call graph; follow with LSP/compiler/typechecker or targeted search when semantics matter.
+- Before a codemod writes files, run it without `--update-all`, inspect the complete diff, then apply only the intended change. Re-run the relevant tests and type checks. Do not add a resident AST MCP server or make ast-grep a runtime dependency merely to use its local CLI. If the CLI is unavailable, use existing tools and do not auto-install it.
+- Prefer concise command output and structured reports. Do not create temporary one-off scripts when an established CLI or repository script already performs the task.
+
 ## Product quality and verification
 
 - Treat UI/UX as a product requirement, not final decoration. Follow the design standards in the linked document. Verify rendered interactions, accessibility, and failure states; screenshots and visual polish alone are not proof of working software.

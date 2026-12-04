@@ -77,6 +77,32 @@ Choose storage according to its consistency and transaction semantics. Never use
 
 Verify current quotas, limits, runtime compatibility, security and pricing before enabling services. Email Sending is currently beta; as of 2026-11-24, Workers Free supports sending to verified destinations, while arbitrary recipients require Workers Paid. Use safe development recipients or fixtures. No paid upgrades, resource creation, real email delivery, DNS changes, or deployment without the required authorization.
 
+## Delivery workflow and local execution
+
+Use a staged workflow when the work is substantial enough to benefit from it; do not turn it into mandatory ceremony for every change.
+
+1. Clarify the desired outcome and observable acceptance.
+2. Create a quick prototype to answer the main product question. For a UI feature, use a runnable or self-contained HTML prototype to make visual hierarchy, interactions, and responsive behavior reviewable before production implementation. For non-visual work, use an executable spike or concrete examples instead.
+3. Implement the first working pass. Keep it focused on behavior; avoid routine comments and premature unit-test scaffolding. Run existing relevant regression tests to detect breakage. Add a regression test earlier when it is needed to reproduce a defect or protect a risky boundary.
+4. Exercise integration behavior and the actual user journey. Obtain real user feedback for important user-facing work where practical; distinguish actual user testing from agent-only checks.
+5. Harden the code: remove prototype residue, simplify and consolidate, improve naming and structure, add focused unit tests for new logic and edge cases, and document only non-obvious reasons and invariants.
+6. Re-run regression, unit, integration, type, lint, build, and browser checks relevant to the change; inspect the final diff and complete proportionate manual/independent review. Then open a focused PR.
+
+Small fixes and low-risk maintenance use one direct implementation-and-verification pass. The staged sequence does not permit untested new behavior to merge: the final hardening and verification pass must cover the behavior being delivered.
+
+Agents should spend reasoning on exploration, diagnosis, design, and review, while the local terminal performs deterministic work. Run repository-native checks, generators, type checks, lint, tests, builds, browser automation, and artifact inspection locally first. Use GitHub Actions as a fallback for unavailable local environments, secrets, hosted-runner-specific checks, required OS matrices, or final remote status—not as the default development loop or a substitute for local verification. Keep output concise and evidence-based.
+
+### Code exploration tools
+
+Use each tool for the job it is designed to do:
+
+- `fd` or native file listing discovers paths.
+- `rg` searches literal text, comments, strings, and configuration.
+- `ast-grep outline` (CLI 0.51 or later) maps local syntax structure, imports, exports, declarations, direct members, and source locations before large source reads.
+- `ast-grep run/scan` performs syntax-aware matching and mechanical codemods. Preview rewrites without `--update-all`, inspect the diff, then apply and verify.
+
+Ast-grep is an optional local developer tool, not a project runtime dependency or MCP service. Its outline does not resolve cross-file references, infer types, follow re-export chains, or construct call graphs. Use compiler, LSP, and focused search tools for semantic questions. If ast-grep is not installed, do not silently install it; use the existing search tools.
+
 ## Quality and acceptance
 
 A working starter must demonstrate its claims before being used as the default foundation.
