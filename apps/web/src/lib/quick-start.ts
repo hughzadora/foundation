@@ -2,7 +2,7 @@ export const quickStartSteps = [
   {
     id: "install",
     label: "Install",
-    command: "bun install",
+    command: "bun install --frozen-lockfile",
     description: "Install the pinned workspace dependencies.",
   },
   {
@@ -14,13 +14,10 @@ export const quickStartSteps = [
   {
     id: "verify",
     label: "Verify",
-    command: "bun run verify",
-    description: "Run formatting, lint, types, tests, build, and browser checks.",
+    command: "bun run setup:browser && bun run verify",
+    description:
+      "Install Chromium, then run formatting, lint, types, tests, build, and browser checks.",
   },
 ] as const
 
 export type QuickStartId = (typeof quickStartSteps)[number]["id"]
-
-export function getQuickStartStep(id: QuickStartId) {
-  return quickStartSteps.find((step) => step.id === id)
-}

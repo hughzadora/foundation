@@ -14,13 +14,10 @@ dist-ssr
 __unconfig*
 todos.json
 
-# turbo
 .turbo
 
-# typescript
 *.tsbuildinfo
 
-# test artifacts
 coverage
 playwright-report
 test-results

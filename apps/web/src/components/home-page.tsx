@@ -103,23 +103,23 @@ function WorkspacePreview() {
             <div>AGENTS.md</div>
             <div>turbo.json</div>
           </div>
-          <div className="min-w-0 rounded-lg border border-slate-700 bg-[#17283b] px-3.5 py-3 font-mono text-[0.65rem] leading-7 text-slate-100">
-            <div className="flex justify-between border-b border-slate-600 pb-2 text-slate-300">
+          <div className="border-terminal-border bg-terminal text-terminal-foreground min-w-0 rounded-lg border px-3.5 py-3 font-mono text-[0.65rem] leading-7">
+            <div className="border-terminal-border text-terminal-muted flex justify-between border-b pb-2">
               <span>Terminal</span>
-              <span className="text-emerald-300">local</span>
+              <span className="text-terminal-accent">local</span>
             </div>
             <div className="grid gap-1.5 py-3">
               <p className="truncate">
-                <span className="text-emerald-300">$</span> bun install
+                <span className="text-terminal-accent">$</span> bun install
               </p>
               <p className="truncate">
-                <span className="text-emerald-300">$</span> bun run dev
+                <span className="text-terminal-accent">$</span> bun run dev
               </p>
               <p className="truncate">
-                <span className="text-emerald-300">$</span> bun run verify
+                <span className="text-terminal-accent">$</span> bun run verify
               </p>
             </div>
-            <div className="flex items-center gap-2 border-t border-slate-600 pt-2 text-emerald-300">
+            <div className="border-terminal-border text-terminal-accent flex items-center gap-2 border-t pt-2">
               <Check className="size-3" /> Workspace ready
             </div>
           </div>
@@ -215,7 +215,7 @@ export function HomePage() {
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-xs font-semibold shadow-sm transition-all hover:-translate-y-px"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-xs font-semibold shadow-sm transition-all motion-safe:hover:-translate-y-px motion-reduce:transition-none"
                   href="#stack"
                 >
                   Explore the foundation <ArrowUpRight className="size-3.5" />

@@ -45,7 +45,7 @@ The web scaffold was created with the official shadcn/ui CLI using its TanStack 
 - shadcn/ui with Base UI, Tailwind CSS v4, Motion, and Geist
 - Oxlint, Oxfmt, TypeScript checking, Vitest, Playwright, and axe-core accessibility checks
 - A shared UI package with accessible button, badge, card, and tabs components
-- Third-party license notices for direct application dependencies
+- Third-party license notices for application and browser-build dependencies
 - Local-first agent instructions and a responsive example application
 
 Hono, Zod, TanStack Query, Drizzle, Better Auth, and Cloudflare services are documented options, not preinstalled obligations. Add them only when a product requirement needs them.
@@ -56,13 +56,13 @@ A project created from Foundation owns its code, configuration, data, infrastruc
 
 ## Status
 
-The first runnable web starter is implemented. The current branch revision has passed a fresh clone with a frozen dependency install, the complete `bun run verify` suite, and `bun audit`. Independent review is still required. It is not yet marked as a GitHub Template Repository.
+The initial implementation passed a fresh-clone install, the complete `bun run verify` suite, and `bun audit` on commit `b0e6b60`. Two independent read-only review sessions identified gaps in licensing, onboarding, browser verification, reduced-motion support, semantic tokens, clipboard recovery, and Tabs orientation. The current branch contains remediation; it is being revalidated from a clean clone. Follow-up review of the remediation remains outstanding. This repository is not yet a GitHub Template Repository.
 
 ## Standards
 
 - [AGENTS.md](AGENTS.md) — interaction, engineering, and collaboration rules.
 - [Engineering standards](docs/standards.md) — technology choices, design system, implementation requirements, and acceptance criteria.
-- [Third-party notices](THIRD-PARTY-NOTICES.md) — direct dependency license inventory and bundled notice files.
+- [Third-party notices](THIRD-PARTY-NOTICES.md) — application and browser-build license inventory and bundled notice files.
 
 ## License
 

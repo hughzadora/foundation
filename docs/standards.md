@@ -161,4 +161,4 @@ The Playwright suite starts Vite's production preview after the Turborepo build 
 
 ### Dependency license review
 
-Keep third-party notices for direct application dependencies in `THIRD-PARTY-NOTICES.md` and serve the corresponding license texts with the built application when those packages or assets are redistributed. Use `bun pm licenses --prod` to inspect the full installed production dependency inventory, including transitive packages. Recheck licenses when the lockfile changes; a direct-dependency notice is not a substitute for reviewing the complete installed tree.
+Keep third-party notices for direct application and browser-build dependencies in `THIRD-PARTY-NOTICES.md` and serve the corresponding license texts with the built application when their code, fonts, or generated CSS are redistributed. Use `bun pm licenses --prod` to inspect the full installed production dependency inventory, including transitive packages. Recheck licenses when the lockfile changes; a direct-dependency notice is not a substitute for reviewing the complete installed tree.

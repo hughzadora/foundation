@@ -8,6 +8,9 @@ test("explains the foundation and supports the quick-start tabs", async ({ page 
     page.getByRole("heading", { level: 1, name: "Start with what already works." }),
   ).toBeVisible()
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "Install command" })).toHaveValue(
+    "bun install --frozen-lockfile",
+  )
 
   await page.getByRole("tab", { name: "Install" }).focus()
   await page.keyboard.press("ArrowRight")
@@ -15,7 +18,18 @@ test("explains the foundation and supports the quick-start tabs", async ({ page 
     "aria-selected",
     "true",
   )
-  await expect(page.getByRole("tabpanel").locator("code")).toContainText("bun run dev")
+  await expect(page.getByRole("textbox", { name: "Develop command" })).toHaveValue(
+    "bun run dev",
+  )
+  await page.getByRole("tab", { name: "Verify" }).click()
+  await expect(page.getByRole("textbox", { name: "Verify command" })).toHaveValue(
+    "bun run setup:browser && bun run verify",
+  )
+
+  await page.keyboard.press("Tab")
+  const tabPanel = page.getByRole("tabpanel")
+  await expect(tabPanel).toBeFocused()
+  await expect(tabPanel).toHaveCSS("outline-style", "solid")
 
   await page.getByRole("link", { name: "Explore the foundation" }).click()
   await expect(page).toHaveURL(/#stack$/)
@@ -26,6 +40,18 @@ test("explains the foundation and supports the quick-start tabs", async ({ page 
   await page.getByRole("link", { name: "Third-party notices" }).click()
   await expect(page).toHaveURL(/\/licenses\/NOTICE\.md$/)
   await expect(page.locator("body")).toContainText("@fontsource-variable/geist")
+  await expect(page.locator("body")).toContainText("tailwindcss")
+  await expect(page.locator("body")).toContainText("shadcn")
+})
+
+test("respects the reduced-motion system preference", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+
+  const primaryLink = page.getByRole("link", { name: "Explore the foundation" })
+  await primaryLink.hover()
+  await expect(primaryLink).toHaveCSS("transform", "none")
+  await expect(primaryLink).toHaveCSS("transition-property", "none")
 })
 
 test("fits a narrow mobile viewport without horizontal overflow", async ({ page }) => {
@@ -88,6 +114,16 @@ test("copies commands and explains clipboard recovery when access is unavailable
       "Clipboard access is unavailable. Select the command to copy it.",
     ),
   ).toBeVisible()
+  const installCommand = unavailablePage.getByRole("textbox", {
+    name: "Install command",
+  })
+  await unavailablePage.keyboard.press("Shift+Tab")
+  await expect(installCommand).toBeFocused()
+  await expect(installCommand).toHaveJSProperty("selectionStart", 0)
+  await expect(installCommand).toHaveJSProperty(
+    "selectionEnd",
+    "bun install --frozen-lockfile".length,
+  )
   await unavailablePage.close()
 
   const deniedPage = await page.context().newPage()

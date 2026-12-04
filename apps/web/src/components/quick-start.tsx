@@ -60,16 +60,23 @@ export function QuickStart() {
             <TabsContent key={step.id} value={step.id}>
               <div className="pt-3">
                 <p className="text-muted-foreground text-xs">{step.description}</p>
-                <div className="mt-2 flex min-h-12 items-center justify-between gap-4 rounded-lg border border-slate-700 bg-[#17283b] py-1 pr-2 pl-4 text-slate-100">
-                  <code className="overflow-x-auto font-mono text-xs whitespace-nowrap">
-                    <span className="text-emerald-300" aria-hidden="true">
+                <div className="border-terminal-border bg-terminal text-terminal-foreground mt-2 flex min-h-12 items-center justify-between gap-4 rounded-lg border py-1 pr-2 pl-4">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="text-terminal-accent" aria-hidden="true">
                       $
-                    </span>{" "}
-                    {step.command}
-                  </code>
+                    </span>
+                    <input
+                      aria-label={`${step.label} command`}
+                      className="text-terminal-foreground focus-visible:outline-terminal-accent min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-xs shadow-none focus-visible:outline-2 focus-visible:outline-offset-2"
+                      onFocus={(event) => event.currentTarget.select()}
+                      readOnly
+                      spellCheck={false}
+                      value={step.command}
+                    />
+                  </div>
                   <Button
                     aria-label={`Copy ${step.label.toLowerCase()} command`}
-                    className="shrink-0 text-slate-200 hover:bg-slate-700 hover:text-white"
+                    className="text-terminal-foreground hover:bg-terminal-hover hover:text-terminal-foreground shrink-0"
                     onClick={() => void copyCommand(step.id, step.command)}
                     size="icon-sm"
                     variant="ghost"
