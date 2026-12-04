@@ -1,0 +1,116 @@
+# Engineering standards
+
+## Product definition
+
+Foundation is a creation-time, opinionated starter built on established upstream software. It is deliberately not a runtime dependency, custom framework, agent harness, package distribution service, central project controller, or automatic updater.
+
+The first complete starter is a full-stack web application. Non-web projects reuse the general engineering instructions and appropriate native tooling, without inheriting irrelevant application dependencies. A generated project owns its implementation, data, configuration, deployments, and future upgrades. It must work independently of the template repository and any particular agent client. Foundation must dogfood the same standards in its own development.
+
+The goal is fast delivery of useful, accessible, maintainable software under a limited time and compute budget. Prefer a small finished product to an extensive foundation or demonstration that never reaches a real working state. High engineering quality means demonstrable correctness, security, reliability, maintainability, extensibility, and migration safety; it is not a claim conferred by a template or a model.
+
+## Selected technology stack
+
+Use the following preferred choices for the web starter. Resolve exact compatible versions at implementation, pin them in normal manifests and the lockfile, and qualify the actual combination before declaring it ready. Prefer supported releases over blindly taking the newest version. Do not install unused capabilities in a new project.
+
+| Area | Preferred upstream | Adoption |
+| --- | --- | --- |
+| Monorepo | Turborepo + Bun workspaces | Default repository layout and native task graph |
+| Language | TypeScript | Strict type checking; domain types derived from their authoritative schemas where appropriate |
+| Package manager | Bun | One lockfile; frozen installation in CI |
+| Frontend | React + Vite 8 | Default web build and runtime targets supported by the selected framework |
+| Full-stack framework | TanStack Start, Router, Query | Native routing, server functions and server-state management where needed |
+| UI primitives and components | shadcn/ui with Base UI | Shared component foundation and accessible interaction primitives |
+| Styling and motion | Tailwind CSS v4 + Motion | Theme tokens; purposeful motion, used where it adds value |
+| HTTP API | Hono + Zod | Add when the product needs explicit HTTP endpoints; no competing router or validation layer |
+| Persistence | Drizzle ORM | Add when durable relational data is needed; use reviewed migrations |
+| Authentication | Better Auth | Add when accounts or sessions are needed; no handwritten authentication framework |
+| Lint | Oxc (Oxlint) | Native project-wide lint configuration |
+| Formatting | Oxc (Oxfmt) | One canonical formatter |
+| Type checking | Oxc (tsrs), subject to qualification | Preferred evaluation target; retain supported TypeScript checking until equivalence is verified |
+| Unit and integration tests | Vitest | Real behavior, isolated fixtures and focused regression tests |
+| Browser end-to-end tests | Playwright | Actual user journeys and browser verification |
+| Engineering method | pstack | Host-managed native skills and applicable playbooks |
+| SDD | GitHub Spec Kit | Native and optional for material feature complexity |
+| Collaboration and CI | GitHub Issues, PRs, Actions | One engineering coordination surface; deterministic CI |
+| AI services | Magpie | External host-managed model, provider, client, MCP and Skills configuration |
+
+Bun is the preferred package manager and local tool runner, not a reason to override a framework's supported build or production runtime. Cloudflare Workers use their own runtime. Use the native integrations and supported compatibility settings rather than creating a bridge.
+
+### Upstream starting point
+
+Use an official Turborepo starter or the maintained shadcn/ui TanStack Start monorepo scaffold. Inspect their current generated output before choosing one. The shadcn/ui monorepo CLI can create a TanStack Start app and shared UI workspace with Turborepo. Prefer that direct path if qualification confirms it meets the stack; otherwise use the official create-turbo baseline and native framework installation instructions. No custom generator.
+
+Follow the generated, conventional structure. Deployable applications belong in `apps/`; genuinely shared packages belong in `packages/`. Use upstream names and scripts. Keep one application until another is needed. Add shared packages only when they have a real consumer. Keep Turbo task inputs, outputs, dependencies, and caching explicit; never cache a deployment or other externally state-changing task as though it were a deterministic build. Do not require paid remote caching.
+
+Prefer a single supported framework boundary: TanStack Start owns application routing and server functions; Hono owns explicit API routes when required. Keep shared business logic in ordinary domain modules. Do not duplicate API behavior across both interfaces merely for architectural symmetry. Introduce no extra server, empty package, compatibility layer, or service without a demonstrated requirement.
+
+### Version and compatibility policy
+
+Vite 8 and Tailwind CSS v4 are preferred major versions, not permission to ignore peer dependencies or runtime compatibility. Qualify React, TanStack, UI, Cloudflare and build-tool versions together using the actual app and a frozen lockfile. Use documented upstream APIs and a small reproducible setup.
+
+As of 2026-12-04, Oxc documents `tsrs` as targeting TypeScript 7.1 beta. Evaluate its supported compiler behavior, diagnostics, strict-mode settings, project references, and framework-generated types against the authoritative supported TypeScript checker. Until it passes project-specific compatibility and regression tests, use the supported TypeScript checker as the required gate. Do not retain duplicate checkers indefinitely or weaken type checking.
+
+## UI/UX and design system
+
+All web projects start from the same component and interaction foundation, not an identical brand.
+
+- Use shadcn/ui and Base UI primitives through their documented component APIs. Keep shared components in the native UI workspace, use semantic design tokens for color, typography, spacing, radius, and states, and avoid scattered hardcoded visual values. Product-specific branding, layout, voice, content, and visual identity remain free to evolve.
+- Design around real user tasks, information hierarchy, familiar interaction patterns, responsive layouts, clear labels, visible focus and accessible semantics. Use accessible primitives instead of rebuilding dialogs, menus, forms, and complex input behavior from scratch.
+- Aim for WCAG 2.2 AA on applicable user interfaces. Verify keyboard operation, focus management, accessible names, contrast, touch targets, zoom, and reduced-motion preferences. Automated accessibility checks assist, but do not establish complete conformance.
+- Include loading, empty, success, validation, error, disabled, retry, destructive confirmation, and recovery states wherever relevant. Do not replace honest status with attractive placeholder data. Use Motion only to communicate useful transitions and feedback; respect reduced motion.
+- Review the actual rendered product on representative desktop and mobile viewports. Test its main workflows with Playwright. Review design quality separately from functional correctness; both matter. For important design decisions, compare concrete alternatives or prototypes before locking in a visual direction.
+
+## Cloudflare deployment defaults
+
+For suitable web applications and small web tools, prefer the native Cloudflare stack. Use the maintained Cloudflare Vite integration and Wrangler where the framework supports them. Start with the minimum required capabilities; the following are not mandatory dependencies.
+
+| Requirement | Preferred capability |
+| --- | --- |
+| Hosting and server execution | Workers, with static assets when appropriate |
+| Relational persistence | D1 + Drizzle |
+| Cache and suitable key-value workloads | KV |
+| Background work | Queues |
+| Object storage | R2 |
+| Transactional email or inbound routing | Cloudflare Email Service |
+
+Choose storage according to its consistency and transaction semantics. Never use an eventually consistent cache as authoritative state for correctness-sensitive data. Use documented binding types, local development fixtures, schema migrations, explicit failure handling, and native deployment configuration. Do not build a custom cloud abstraction simply to make every service look alike; keep application domain logic portable by isolating actual IO.
+
+Verify current quotas, limits, runtime compatibility, security and pricing before enabling services. Email Sending is currently beta; as of 2026-11-24, Workers Free supports sending to verified destinations, while arbitrary recipients require Workers Paid. Use safe development recipients or fixtures. No paid upgrades, resource creation, real email delivery, DNS changes, or deployment without the required authorization.
+
+## Quality and acceptance
+
+A working starter must demonstrate its claims before being used as the default foundation.
+
+- A fresh checkout can install using the declared pinned toolchain and frozen lockfile, run development mode, build, lint, format-check, type-check, and test using the documented native commands. Turborepo coordinates tasks; no custom verification engine or AI-dependent CI gate.
+- The built application serves a real usable vertical slice, with accessible responsive UI and meaningful loading/error states. Vitest covers relevant behavior and edge cases; Playwright exercises the real browser journey, including a relevant failure/recovery path. Optional authentication, persistence, or cloud capabilities are verified only when actually included; never claim unimplemented features.
+- Dependencies, licenses, secrets, authorization, external input validation, error handling, migrations and recovery receive risk-proportionate checks. Apply deterministic security checks and independent review where appropriate. No fake success, weakened assertions, silent failure, or untested production fallbacks.
+- A new consumer can start from the template, rename/configure its project, and run the same supported checks without requiring the template checkout, shared private services, credentials, or a specific AI client. Each consumer may change the implementation later without depending on a template updater.
+- Foundation itself uses the same tools, conventional structure, interaction rules, and verification standards. Improve it based on observed friction and real proof, not speculative framework features.
+- Evaluate model robustness with bounded, comparable tasks on the real starter and objective checks when existing entitlements allow. Lower-capability or lower-cost models should benefit from clear structure, upstream documentation, strict types, deterministic checks, and small work units. This is a design goal, not a guarantee of any model's competence. Never claim model-independent delivery without observed evidence.
+
+## Upstream references
+
+These are starting points for implementation, not substitute evidence for an integrated build.
+
+- [Turborepo: create-turbo](https://turborepo.dev/docs/reference/create-turbo)
+- [Turborepo: installation](https://turborepo.dev/docs/getting-started/installation)
+- [shadcn/ui: monorepos](https://ui.shadcn.com/docs/monorepo)
+- [shadcn/ui: TanStack Start](https://ui.shadcn.com/docs/installation/tanstack)
+- [Base UI](https://base-ui.com/)
+- [TanStack Start](https://tanstack.com/start)
+- [Vite](https://vite.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Motion](https://motion.dev/)
+- [Hono](https://hono.dev/)
+- [Zod](https://zod.dev/)
+- [Drizzle ORM](https://orm.drizzle.team/)
+- [Better Auth](https://www.better-auth.com/)
+- [Oxc type checker](https://oxc.rs/docs/guide/usage/typechecker)
+- [Vitest](https://vitest.dev/)
+- [Playwright](https://playwright.dev/)
+- [Cloudflare: TanStack Start](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/)
+- [Cloudflare: Email Service](https://developers.cloudflare.com/email-service/)
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack)
+- [GitHub Spec Kit](https://github.com/github/spec-kit)
+- [Magpie](https://github.com/yetone/magpie)
