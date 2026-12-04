@@ -56,7 +56,7 @@ A project created from Foundation owns its code, configuration, data, infrastruc
 
 ## Status
 
-The first runnable web starter is implemented. Its current local verification covers formatting, lint, type checking, unit tests, production build, production-preview browser journeys, and automated accessibility checks. A clean-clone verification and independent review are still required. It is not yet marked as a GitHub Template Repository.
+The first runnable web starter is implemented. The current branch revision has passed a fresh clone with a frozen dependency install, the complete `bun run verify` suite, and `bun audit`. Independent review is still required. It is not yet marked as a GitHub Template Repository.
 
 ## Standards
 
