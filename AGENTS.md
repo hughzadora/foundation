@@ -6,7 +6,7 @@ This repository is an upstream-generated TanStack Start and Turborepo web starte
 - Follow TanStack Start, Base UI, shadcn/ui, Tailwind CSS, and Turborepo APIs and generated structure.
 - Keep the default starter small. Add persistence, authentication, APIs, and cloud bindings only when the starter itself needs them.
 - Keep deployable applications in `apps/` and genuinely shared UI in `packages/`.
-- Run `bun run verify` before proposing a change as complete. It covers formatting, lint, type checking, unit tests, production build, and Playwright browser tests against the production preview. Use rumdl for Markdown formatting and lint; Oxfmt and Oxlint retain their existing roles for source files.
+- Use `bun run verify:fast` while editing, `bun run verify:affected` after a coherent change, and `bun run verify` on the review-ready candidate. Run `bun run test:e2e` for material UI/user-journey changes or explicit acceptance. Use rumdl for Markdown formatting and lint; Oxfmt and Oxlint retain their existing roles for source files.
 - Maintained documentation lives in `docs/`. Read `docs/index.md` first, then only the active documents relevant to the task. Do not read `docs/archive/` unless supersession or decision history matters. Keep the owning document and its embedded Mermaid diagrams current when product behavior, data or API contracts, or architecture boundaries change, and run `bun run docs:index` after adding or moving a document.
 - Keep third-party license notices current when application or browser-build dependencies change.
 

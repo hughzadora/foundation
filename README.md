@@ -24,9 +24,16 @@ bun run verify
 
 The verification command runs formatting, lint, type checking, workspace architecture and unused-code checks, unit tests, a production build, and Chromium browser tests against the production preview (not the development server). Browser coverage includes keyboard navigation, clipboard success and failure recovery, mobile overflow, and automated WCAG 2.2 A/AA checks on desktop and mobile. Playwright requires its supported browser and operating-system libraries. If the browser cannot launch because system libraries are missing, use the official Playwright OS dependency instructions for your platform; no custom browser runtime is included.
 
-Run `bun run format` to format source files with Oxfmt and Markdown with [rumdl](https://github.com/rvben/rumdl). `bun run format:check` checks both without rewriting files. `bun run lint` includes Markdown lint; run `bun run lint:markdown` to check Markdown on its own. Bun installs the pinned rumdl version with the other development dependencies.
+Run `bun run format` to format source files with Oxfmt and Markdown with [rumdl](https://github.com/rvben/rumdl). `bun run format:check` checks both without rewriting files. `bun run lint` includes Markdown lint; run `bun run lint:markdown` to check Markdown on its own. Bun installs the pinned rumdl version with the other development dependencies. Lefthook runs staged-only format and lint checks before commits and Commitlint validates commit messages; the supported hook manager restores unstaged content before fixes are staged.
 
-Run the workspace architecture and unused-code checks independently when needed:
+## Verification tiers
+
+- `bun run verify:fast` runs formatting, source and Markdown lint, type checks, and workspace and script unit tests. It does not require a browser.
+- `bun run verify:affected` uses Turbo's affected package scope, then runs repository-wide formatter, script, architecture, unused-code, and documentation checks.
+- `bun run verify` runs the fast checks, full architecture/unused-code/docs checks, `bun audit`, and the production build. Run this tier once on a review-ready candidate.
+- `bun run test:e2e` runs Playwright against the production preview for material UI or user-journey changes, or when acceptance explicitly requires it. Reuse an installed browser; `bun run setup:browser` is an explicit one-time setup. If required locally and unavailable, use CI as a fallback.
+
+For one application's scoped checks, pass a Turbo filter, for example `bun run turbo lint typecheck test build --filter=web`. Run the workspace architecture and unused-code checks independently when needed:
 
 ```sh
 bun run check:architecture

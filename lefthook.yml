@@ -1,0 +1,20 @@
+glob_matcher: doublestar
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: "**/*.{css,html,js,json,jsonc,markdown,md,mdown,mdx,mkd,mdwn,mjs,ts,tsx,yaml,yml}"
+      run: bun run --bun oxfmt --write {staged_files}
+      stage_fixed: true
+    - name: lint-source
+      glob: "**/*.{js,jsx,mjs,ts,tsx}"
+      exclude: apps/web/src/routeTree.gen.ts
+      run: bun run --bun oxlint --deny-warnings {staged_files}
+    - name: lint-markdown
+      glob: "**/*.{markdown,md,mdown,mdx,mkd,mdwn}"
+      run: bun run --bun rumdl check {staged_files}
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: bun run commitlint --edit "{1}"
