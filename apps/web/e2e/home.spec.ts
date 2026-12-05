@@ -23,7 +23,7 @@ test("explains the foundation and supports the quick-start tabs", async ({ page 
   )
   await page.getByRole("tab", { name: "Verify" }).click()
   await expect(page.getByRole("textbox", { name: "Verify command" })).toHaveValue(
-    "bun run setup:browser && bun run verify",
+    "bun run verify",
   )
 
   await page.keyboard.press("Tab")

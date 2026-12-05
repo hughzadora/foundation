@@ -4,7 +4,7 @@ pre-commit:
   parallel: false
   jobs:
     - name: format-source
-      glob: "**/*.{css,html,js,json,jsonc,mjs,ts,tsx,yaml,yml}"
+      glob: "**/*.{css,html,js,jsx,json,jsonc,mjs,ts,tsx,yaml,yml}"
       run: bun run --bun oxfmt --write {staged_files}
       stage_fixed: true
     - name: format-markdown

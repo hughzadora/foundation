@@ -14,9 +14,9 @@ export const quickStartSteps = [
   {
     id: "verify",
     label: "Verify",
-    command: "bun run setup:browser && bun run verify",
+    command: "bun run verify",
     description:
-      "Install Chromium, then run formatting, lint, types, tests, build, and browser checks.",
+      "Run formatting, lint, types, tests, security audit, and production build. Run bun run test:e2e separately for browser checks.",
   },
 ] as const
 
