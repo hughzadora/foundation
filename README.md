@@ -133,6 +133,10 @@ apps/
   web/                 TanStack Start application and browser tests
 packages/
   ui/                  Shared shadcn/ui components and design tokens
+docs/
+  index.md             Generated entry point to active documentation
+  guides/              Maintained Markdown documents
+scripts/               Documentation validation and index generation
 AGENTS.md              Repository-specific contribution guidance
 turbo.json             Turborepo task graph
 ```
@@ -145,6 +149,7 @@ The web scaffold was created with the official shadcn/ui CLI using its TanStack 
 - React, TypeScript, Vite 8, TanStack Start and Router
 - shadcn/ui with Base UI, Tailwind CSS v4, Motion, and Geist
 - Oxlint, Oxfmt, TypeScript checking, Vitest, Playwright, and axe-core accessibility checks
+- A validated Markdown documentation system with a shared frontmatter schema, generated index, and archive
 - A shared UI package with accessible button, badge, card, and tabs components
 - Third-party license notices for application and browser-build dependencies
 - Minimal repository guidance and a responsive example application
