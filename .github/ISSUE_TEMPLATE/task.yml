@@ -1,0 +1,25 @@
+name: Engineering task
+description: Track a bounded maintenance, tooling, or documentation change.
+title: "chore: "
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and goal
+      description: Why is this work needed, and what result should it achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and constraints
+      description: List the expected changes, non-goals, and dependencies.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Acceptance and verification
+      description: What result or evidence is required before closing this task?
+    validations:
+      required: true
