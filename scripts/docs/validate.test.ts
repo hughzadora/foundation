@@ -237,6 +237,26 @@ describe("validateDocs", () => {
     expect(result.index).not.toContain("draft")
   })
 
+  it("escapes pipe characters in titles so the table stays intact", () => {
+    const result = validateDocs(
+      input({
+        files: [
+          {
+            path: "a.md",
+            text: doc({ ...base, id: "a", title: "A | tricky title" }),
+          },
+        ],
+        index: "",
+        archiveIndex: "",
+      }),
+    )
+    expect(result.errors.some((error) => error.includes("stale"))).toBe(true)
+    expect(result.index).toContain("A \\| tricky title")
+    // The row still has exactly the table's column count.
+    const row = result.index.split("\n").find((line) => line.includes("tricky title"))
+    expect(row?.split(" | ").length).toBe(4)
+  })
+
   it("flags a stale index", () => {
     const result = validateDocs(
       input({

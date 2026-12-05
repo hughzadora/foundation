@@ -67,12 +67,20 @@ const sortByTypeThenId = (a: Document, b: Document) =>
 
 // Renders a Markdown table in the same aligned form oxfmt produces, so the
 // generated index survives `format:check` without a second rewrite.
+const escapeTableCell = (cell: string) => cell.replaceAll("|", "\\|")
+
 function markdownTable(header: string[], rows: string[][]): string[] {
   const widths = header.map((cell, column) =>
-    Math.max(3, cell.length, ...rows.map((row) => row[column].length)),
+    Math.max(
+      3,
+      escapeTableCell(cell).length,
+      ...rows.map((row) => escapeTableCell(row[column]).length),
+    ),
   )
   const line = (cells: string[]) =>
-    `| ${cells.map((cell, column) => cell.padEnd(widths[column])).join(" | ")} |`
+    `| ${cells
+      .map((cell, column) => escapeTableCell(cell).padEnd(widths[column]))
+      .join(" | ")} |`
   return [
     line(header),
     line(widths.map((width) => "-".repeat(width))),
