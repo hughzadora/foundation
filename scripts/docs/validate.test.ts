@@ -47,14 +47,14 @@ function input(overrides: Partial<DocsInput>): DocsInput {
   }
 }
 
-function errorsFor(overrides: Partial<DocsInput>): string[] {
-  const result = validateDocs(input(overrides))
-  return result.errors.filter((error) => !error.includes("stale"))
+async function errorsFor(overrides: Partial<DocsInput>): Promise<string[]> {
+  const result = await validateDocs(input(overrides), { checkIndexes: false })
+  return result.errors
 }
 
 describe("validateDocs", () => {
-  it("accepts a valid active document and builds the index", () => {
-    const result = validateDocs(
+  it("accepts a valid active document and builds the index", async () => {
+    const result = await validateDocs(
       input({
         files: [
           {
@@ -71,21 +71,21 @@ describe("validateDocs", () => {
     )
   })
 
-  it("rejects missing frontmatter", () => {
-    expect(errorsFor({ files: [{ path: "a.md", text: "# No frontmatter\n" }] })).toEqual([
-      "a.md: missing YAML frontmatter",
-    ])
+  it("rejects missing frontmatter", async () => {
+    expect(
+      await errorsFor({ files: [{ path: "a.md", text: "# No frontmatter\n" }] }),
+    ).toEqual(["a.md: missing YAML frontmatter"])
   })
 
-  it("rejects schema-invalid frontmatter", () => {
-    const errors = errorsFor({
+  it("rejects schema-invalid frontmatter", async () => {
+    const errors = await errorsFor({
       files: [{ path: "a.md", text: doc({ ...base, id: "Bad ID", title: "T" }) }],
     })
     expect(errors.some((error) => error.startsWith("a.md: /id"))).toBe(true)
   })
 
-  it("rejects duplicate ids", () => {
-    const errors = errorsFor({
+  it("rejects duplicate ids", async () => {
+    const errors = await errorsFor({
       files: [
         { path: "a.md", text: doc({ ...base, id: "same", title: "A" }) },
         { path: "b.md", text: doc({ ...base, id: "same", title: "B" }) },
@@ -94,8 +94,8 @@ describe("validateDocs", () => {
     expect(errors.some((error) => error.includes('duplicate id "same"'))).toBe(true)
   })
 
-  it("rejects a reserved id being reused", () => {
-    const errors = errorsFor({
+  it("rejects a reserved id being reused", async () => {
+    const errors = await errorsFor({
       registry: { reserved: ["retired"] },
       files: [{ path: "a.md", text: doc({ ...base, id: "retired", title: "T" }) }],
     })
@@ -104,8 +104,8 @@ describe("validateDocs", () => {
     ).toBe(true)
   })
 
-  it("rejects an archived document outside docs/archive/", () => {
-    const errors = errorsFor({
+  it("rejects an archived document outside docs/archive/", async () => {
+    const errors = await errorsFor({
       files: [
         { path: "a.md", text: doc({ ...base, id: "a", title: "A", status: "archived" }) },
       ],
@@ -113,8 +113,8 @@ describe("validateDocs", () => {
     expect(errors).toEqual(['a.md: status "archived" must live under docs/archive/'])
   })
 
-  it("rejects a non-archived document under docs/archive/", () => {
-    const errors = errorsFor({
+  it("rejects a non-archived document under docs/archive/", async () => {
+    const errors = await errorsFor({
       files: [{ path: "archive/a.md", text: doc({ ...base, id: "a", title: "A" }) }],
     })
     expect(errors).toEqual([
@@ -122,8 +122,8 @@ describe("validateDocs", () => {
     ])
   })
 
-  it("rejects a one-sided supersession link", () => {
-    const errors = errorsFor({
+  it("rejects a one-sided supersession link", async () => {
+    const errors = await errorsFor({
       files: [
         {
           path: "archive/old.md",
@@ -141,8 +141,8 @@ describe("validateDocs", () => {
     expect(errors.some((error) => error.includes('superseded_by "new"'))).toBe(true)
   })
 
-  it("accepts a two-sided supersession link", () => {
-    const errors = errorsFor({
+  it("accepts a two-sided supersession link", async () => {
+    const errors = await errorsFor({
       files: [
         {
           path: "archive/old.md",
@@ -163,8 +163,8 @@ describe("validateDocs", () => {
     expect(errors).toEqual([])
   })
 
-  it("rejects superseding a document that is still active", () => {
-    const errors = errorsFor({
+  it("rejects superseding a document that is still active", async () => {
+    const errors = await errorsFor({
       files: [
         {
           path: "old.md",
@@ -188,8 +188,8 @@ describe("validateDocs", () => {
     ).toBe(true)
   })
 
-  it("rejects a superseded document that was never archived", () => {
-    const errors = errorsFor({
+  it("rejects a superseded document that was never archived", async () => {
+    const errors = await errorsFor({
       files: [
         {
           path: "old.md",
@@ -211,8 +211,28 @@ describe("validateDocs", () => {
     ).toBe(true)
   })
 
-  it("rejects a supersedes reference to an unknown id", () => {
-    const errors = errorsFor({
+  it.each([["a"], ["a", "b", "c"]])(
+    "rejects a supersession cycle from %s",
+    async (...ids) => {
+      const files = ids.map((id, index) => ({
+        path: `archive/${id}.md`,
+        text: doc({
+          ...base,
+          id,
+          title: id,
+          status: "archived",
+          supersedes: [ids[(index + ids.length - 1) % ids.length]],
+          superseded_by: ids[(index + 1) % ids.length],
+        }),
+      }))
+      expect(await errorsFor({ files })).toEqual([
+        'archive/a.md: supersession cycle involving "a"',
+      ])
+    },
+  )
+
+  it("rejects a supersedes reference to an unknown id", async () => {
+    const errors = await errorsFor({
       files: [
         {
           path: "new.md",
@@ -223,8 +243,8 @@ describe("validateDocs", () => {
     expect(errors).toEqual(['new.md: supersedes unknown id "ghost"'])
   })
 
-  it("excludes drafts from the index", () => {
-    const result = validateDocs(
+  it("excludes drafts from the index", async () => {
+    const result = await validateDocs(
       input({
         files: [
           {
@@ -237,8 +257,8 @@ describe("validateDocs", () => {
     expect(result.index).not.toContain("draft")
   })
 
-  it("escapes pipe characters in titles so the table stays intact", () => {
-    const result = validateDocs(
+  it("escapes pipe characters in titles so the table stays intact", async () => {
+    const result = await validateDocs(
       input({
         files: [
           {
@@ -257,8 +277,28 @@ describe("validateDocs", () => {
     expect(row?.split(" | ").length).toBe(4)
   })
 
-  it("flags a stale index", () => {
-    const result = validateDocs(
+  it("formats a multilingual title as one Markdown table cell", async () => {
+    const result = await validateDocs(
+      input({
+        files: [
+          {
+            path: "guide.md",
+            text: doc({
+              ...base,
+              id: "guide",
+              title: JSON.stringify("中文指南 🤖\n下一行"),
+            }),
+          },
+        ],
+      }),
+    )
+    expect(result.index).toContain(
+      "| guide | [guide](./guide.md) | 中文指南 🤖 下一行 | 2026-01-01 |",
+    )
+  })
+
+  it("flags a stale index", async () => {
+    const result = await validateDocs(
       input({
         files: [{ path: "a.md", text: doc({ ...base, id: "a", title: "A" }) }],
         index: "outdated",

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 import Ajv, { type SchemaObject } from "ajv/dist/2020"
+import { format } from "oxfmt"
 import { parse } from "yaml"
 
 type Status = "draft" | "active" | "archived"
@@ -65,27 +66,24 @@ function parseFrontmatter(path: string, text: string, errors: string[]): unknown
 const sortByTypeThenId = (a: Document, b: Document) =>
   a.type === b.type ? a.id.localeCompare(b.id) : a.type.localeCompare(b.type)
 
-// Renders a Markdown table in the same aligned form oxfmt produces, so the
-// generated index survives `format:check` without a second rewrite.
-const escapeTableCell = (cell: string) => cell.replaceAll("|", "\\|")
+const escapeTableCell = (cell: string) =>
+  cell.replace(/\s*[\r\n]+\s*/g, " ").replaceAll("|", "\\|")
+
+const markdownRow = (cells: string[]) => `| ${cells.map(escapeTableCell).join(" | ")} |`
 
 function markdownTable(header: string[], rows: string[][]): string[] {
-  const widths = header.map((cell, column) =>
-    Math.max(
-      3,
-      escapeTableCell(cell).length,
-      ...rows.map((row) => escapeTableCell(row[column]).length),
-    ),
-  )
-  const line = (cells: string[]) =>
-    `| ${cells
-      .map((cell, column) => escapeTableCell(cell).padEnd(widths[column]))
-      .join(" | ")} |`
   return [
-    line(header),
-    line(widths.map((width) => "-".repeat(width))),
-    ...rows.map((row) => line(row)),
+    markdownRow(header),
+    markdownRow(header.map(() => "---")),
+    ...rows.map(markdownRow),
   ]
+}
+
+async function formatIndex(path: string, markdown: string): Promise<string> {
+  const { code, errors } = await format(path, markdown)
+  if (errors.length > 0)
+    throw new Error(`${path}: ${errors.map(({ message }) => message).join("; ")}`)
+  return code
 }
 
 function buildIndex(documents: Document[]): string {
@@ -137,7 +135,10 @@ function buildArchiveIndex(documents: Document[]): string {
   ].join("\n")
 }
 
-export function validateDocs(input: DocsInput): DocsResult {
+export async function validateDocs(
+  input: DocsInput,
+  { checkIndexes = true } = {},
+): Promise<DocsResult> {
   const errors: string[] = []
   const ajv = new Ajv({ allErrors: true, strict: false })
   const validateFrontmatter = ajv.compile(input.schema as SchemaObject)
@@ -238,11 +239,29 @@ export function validateDocs(input: DocsInput): DocsResult {
     }
   }
 
-  const index = buildIndex(documents)
-  const archiveIndex = buildArchiveIndex(documents)
-  if (input.index !== index)
+  const visited = new Set<string>()
+  for (const document of documents) {
+    const chain = new Set<string>()
+    let current: Document | undefined = document
+    while (current && !visited.has(current.id)) {
+      if (chain.has(current.id)) {
+        errors.push(`${current.path}: supersession cycle involving "${current.id}"`)
+        break
+      }
+      chain.add(current.id)
+      current = current.superseded_by ? byId.get(current.superseded_by) : undefined
+    }
+    for (const id of chain) visited.add(id)
+  }
+
+  const [index, archiveIndex] = await Promise.all([
+    formatIndex("docs/index.md", buildIndex(documents)),
+    formatIndex("docs/archive/index.md", buildArchiveIndex(documents)),
+  ])
+  if (checkIndexes && input.index !== index) {
     errors.push("docs/index.md is stale; run `bun run docs:index` to regenerate it")
-  if (input.archiveIndex !== archiveIndex) {
+  }
+  if (checkIndexes && input.archiveIndex !== archiveIndex) {
     errors.push(
       "docs/archive/index.md is stale; run `bun run docs:index` to regenerate it",
     )
