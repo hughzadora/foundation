@@ -46,9 +46,9 @@ gh issue create -R "$repo" --title "$title" --body-file "$issue_body" --type Fea
 gh issue view "$issue" -R "$repo" --json number,url,state,issueType,labels,milestone
 ```
 
-Write the problem, scope, and acceptance criteria in the issue body. Set the type with `--type Feature|Bug|Task`, the milestone with `--milestone`, and relationships with `--parent`/`--add-sub-issue` and `--add-blocked-by`/`--add-blocking`. Set repository Issue Fields such as priority and workstream with the GraphQL mutation below. Labels remain auxiliary (for example area or scope) and must not stand in for type, fields, or relationships.
+Write the problem, scope, and acceptance criteria in the issue body. Set the type with `--type Feature|Bug|Task` and the milestone with `--milestone`. For relationships, use the flag that matches the command: `gh issue create` accepts `--parent`, `--blocked-by`, and `--blocking`; `gh issue edit` accepts `--parent`, `--add-sub-issue`, `--add-blocked-by`, and `--add-blocking`. Set repository Issue Fields such as priority and workstream with the GraphQL mutation below. Labels remain auxiliary (for example area or scope) and must not stand in for type, fields, or relationships.
 
-Issue Type IDs and Issue Field option IDs are repository-scoped, so read them before writing:
+Issue Type IDs and Issue Field option IDs are repository-scoped, so read them before writing. The mutations need the issue's node ID (`gh api "repos/$repo/issues/$issue" --jq .node_id`):
 
 ```sh
 gh api graphql -f query='query($owner:String!,$name:String!){
@@ -64,7 +64,7 @@ gh api graphql -f query='mutation($i:ID!,$t:ID!,$f:ID!,$o:ID!){
 }' -f i="$issue_node_id" -f t="$issue_type_id" -f f="$field_id" -f o="$option_id"
 ```
 
-Verify native metadata and relationships by reading them back; empty `issueType`, missing field values, or empty relationships are gaps, not defaults:
+Verify native metadata and relationships by reading them back; an empty `issueType` or missing field values are gaps, not defaults. Record the sub-issue, parent, and blocked-by/blocking links that actually apply — an independent issue legitimately has none.
 
 ```sh
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){
@@ -79,7 +79,12 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){
 }' -f o="${repo%/*}" -f r="${repo#*/}" -F n="$issue"
 ```
 
-Sub-issues are same-repository only; blocked-by/blocking may cross repositories. Use the GraphQL `addSubIssue` and `addBlockedBy` mutations only where the CLI cannot express the link.
+Sub-issues are same-repository only; blocked-by/blocking may cross repositories. Use the GraphQL `addSubIssue` and `addBlockedBy` mutations only where the CLI cannot express the link. Once a PR is connected GitHub may clear `linkedBranches`, so confirm the Development link from the issue timeline or the branch's associated PRs:
+
+```sh
+gh api "repos/$repo/issues/$issue/timeline" --paginate --jq '.[] | select(.event=="connected") | {type:.subject.type, number:.subject.number, state:.subject.state}'
+gh api graphql -f query='query($o:String!,$r:String!,$b:String!){repository(owner:$o,name:$r){ref(qualifiedName:$b){name associatedPullRequests(first:5){nodes{number state url}}}}}' -f o="${repo%/*}" -f r="${repo#*/}" -f b="refs/heads/$branch"
+```
 
 Check for an existing linked branch with `gh issue develop "$issue" -R "$repo" --list`. To resume an existing task in the same repository, set `branch` to the listed branch name, run `git fetch origin`, then `git switch "$branch"` (or `git switch --track "origin/$branch"` if it does not exist locally). If no task branch exists, create one before implementing the change:
 
