@@ -277,6 +277,22 @@ describe("validateDocs", () => {
     expect(row?.split(" | ").length).toBe(4)
   })
 
+  it("keeps a literal backslash next to a pipe inside the title cell", async () => {
+    const result = await validateDocs(
+      input({
+        files: [
+          {
+            path: "a.md",
+            text: doc({ ...base, id: "a", title: String.raw`A \| title` }),
+          },
+        ],
+      }),
+    )
+    expect(result.index).toContain(
+      String.raw`| guide | [a](./a.md) | A \\\| title | 2026-01-01 |`,
+    )
+  })
+
   it("formats a multilingual title as one Markdown table cell", async () => {
     const result = await validateDocs(
       input({

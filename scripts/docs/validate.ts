@@ -67,7 +67,10 @@ const sortByTypeThenId = (a: Document, b: Document) =>
   a.type === b.type ? a.id.localeCompare(b.id) : a.type.localeCompare(b.type)
 
 const escapeTableCell = (cell: string) =>
-  cell.replace(/\s*[\r\n]+\s*/g, " ").replaceAll("|", "\\|")
+  cell
+    .replace(/\s*[\r\n]+\s*/g, " ")
+    .replaceAll("\\", "\\\\")
+    .replaceAll("|", "\\|")
 
 const markdownRow = (cells: string[]) => `| ${cells.map(escapeTableCell).join(" | ")} |`
 
