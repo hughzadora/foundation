@@ -17,22 +17,28 @@
     "test:e2e": "turbo test:e2e",
     "check:architecture": "depcruise apps packages",
     "check:unused": "knip",
-    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run check:architecture && bun run check:unused && bun run test && bun run build && bun run test:e2e",
-    "setup:browser": "playwright install chromium --only-shell"
+    "check:docs": "bun scripts/check-docs.ts",
+    "docs:index": "bun scripts/check-docs.ts --write",
+    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run check:architecture && bun run check:unused && bun run check:docs && bun run test && bun run test:scripts && bun run build && bun run test:e2e",
+    "setup:browser": "playwright install chromium --only-shell",
+    "test:scripts": "vitest run --root ."
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
+    "ajv": "8.20.0",
     "dependency-cruiser": "18.9.0",
     "knip": "6.51.1",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "turbo": "2.11.13",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   },
   "engines": {
     "node": ">=22.12.0"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "verify": "bun run format:check && bun run lint && bun run typecheck && bun run check:architecture && bun run check:unused && bun run check:docs && bun run test && bun run build && bun run test:e2e"
 }

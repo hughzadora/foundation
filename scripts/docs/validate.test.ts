@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest"
+import { validateDocs, type DocsInput } from "./validate"
+
+const schema = {
+  type: "object",
+  additionalProperties: true,
+  required: ["schema_version", "id", "type", "title", "status", "created", "updated"],
+  properties: {
+    schema_version: { type: "integer", const: 1 },
+    id: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    type: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    title: { type: "string", minLength: 1 },
+    status: { enum: ["draft", "active", "archived"] },
+    created: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+    updated: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+    supersedes: { type: "array", items: { type: "string" }, uniqueItems: true },
+    superseded_by: { type: "string" },
+  },
+}
+
+const doc = (fields: Record<string, unknown>, body = "Body\n") => {
+  const yaml = Object.entries(fields)
+    .map(
+      ([key, value]) =>
+        `${key}: ${Array.isArray(value) ? `[${value.join(", ")}]` : value}`,
+    )
+    .join("\n")
+  return `---\n${yaml}\n---\n\n${body}`
+}
+
+const base = {
+  schema_version: 1,
+  type: "guide",
+  status: "active",
+  created: "2026-01-01",
+  updated: "2026-01-01",
+}
+
+function input(overrides: Partial<DocsInput>): DocsInput {
+  return {
+    schema,
+    registry: { reserved: [] },
+    files: [],
+    index: "",
+    archiveIndex: "",
+    ...overrides,
+  }
+}
+
+function errorsFor(overrides: Partial<DocsInput>): string[] {
+  const result = validateDocs(input(overrides))
+  return result.errors.filter((error) => !error.includes("stale"))
+}
+
+describe("validateDocs", () => {
+  it("accepts a valid active document and builds the index", () => {
+    const result = validateDocs(
+      input({
+        files: [
+          {
+            path: "guides/intro.md",
+            text: doc({ ...base, id: "intro", title: "Intro" }),
+          },
+        ],
+      }),
+    )
+    const errors = result.errors.filter((error) => !error.includes("stale"))
+    expect(errors).toEqual([])
+    expect(result.index).toContain(
+      "| guide | [intro](./guides/intro.md) | Intro | 2026-01-01 |",
+    )
+  })
+
+  it("rejects missing frontmatter", () => {
+    expect(errorsFor({ files: [{ path: "a.md", text: "# No frontmatter\n" }] })).toEqual([
+      "a.md: missing YAML frontmatter",
+    ])
+  })
+
+  it("rejects schema-invalid frontmatter", () => {
+    const errors = errorsFor({
+      files: [{ path: "a.md", text: doc({ ...base, id: "Bad ID", title: "T" }) }],
+    })
+    expect(errors.some((error) => error.startsWith("a.md: /id"))).toBe(true)
+  })
+
+  it("rejects duplicate ids", () => {
+    const errors = errorsFor({
+      files: [
+        { path: "a.md", text: doc({ ...base, id: "same", title: "A" }) },
+        { path: "b.md", text: doc({ ...base, id: "same", title: "B" }) },
+      ],
+    })
+    expect(errors.some((error) => error.includes('duplicate id "same"'))).toBe(true)
+  })
+
+  it("rejects a reserved id being reused", () => {
+    const errors = errorsFor({
+      registry: { reserved: ["retired"] },
+      files: [{ path: "a.md", text: doc({ ...base, id: "retired", title: "T" }) }],
+    })
+    expect(
+      errors.some((error) => error.includes("reserved for a retired document")),
+    ).toBe(true)
+  })
+
+  it("rejects an archived document outside docs/archive/", () => {
+    const errors = errorsFor({
+      files: [
+        { path: "a.md", text: doc({ ...base, id: "a", title: "A", status: "archived" }) },
+      ],
+    })
+    expect(errors).toEqual(['a.md: status "archived" must live under docs/archive/'])
+  })
+
+  it("rejects a non-archived document under docs/archive/", () => {
+    const errors = errorsFor({
+      files: [{ path: "archive/a.md", text: doc({ ...base, id: "a", title: "A" }) }],
+    })
+    expect(errors).toEqual([
+      'archive/a.md: documents under docs/archive/ must have status "archived"',
+    ])
+  })
+
+  it("rejects a one-sided supersession link", () => {
+    const errors = errorsFor({
+      files: [
+        {
+          path: "archive/old.md",
+          text: doc({
+            ...base,
+            id: "old",
+            title: "Old",
+            status: "archived",
+            superseded_by: "new",
+          }),
+        },
+        { path: "new.md", text: doc({ ...base, id: "new", title: "New" }) },
+      ],
+    })
+    expect(errors.some((error) => error.includes('superseded_by "new"'))).toBe(true)
+  })
+
+  it("accepts a two-sided supersession link", () => {
+    const errors = errorsFor({
+      files: [
+        {
+          path: "archive/old.md",
+          text: doc({
+            ...base,
+            id: "old",
+            title: "Old",
+            status: "archived",
+            superseded_by: "new",
+          }),
+        },
+        {
+          path: "new.md",
+          text: doc({ ...base, id: "new", title: "New", supersedes: ["old"] }),
+        },
+      ],
+    })
+    expect(errors).toEqual([])
+  })
+
+  it("rejects a supersedes reference to an unknown id", () => {
+    const errors = errorsFor({
+      files: [
+        {
+          path: "new.md",
+          text: doc({ ...base, id: "new", title: "New", supersedes: ["ghost"] }),
+        },
+      ],
+    })
+    expect(errors).toEqual(['new.md: supersedes unknown id "ghost"'])
+  })
+
+  it("excludes drafts from the index", () => {
+    const result = validateDocs(
+      input({
+        files: [
+          {
+            path: "draft.md",
+            text: doc({ ...base, id: "draft", title: "Draft", status: "draft" }),
+          },
+        ],
+      }),
+    )
+    expect(result.index).not.toContain("draft")
+  })
+
+  it("flags a stale index", () => {
+    const result = validateDocs(
+      input({
+        files: [{ path: "a.md", text: doc({ ...base, id: "a", title: "A" }) }],
+        index: "outdated",
+        archiveIndex: "outdated",
+      }),
+    )
+    expect(result.errors.some((error) => error.includes("docs/index.md is stale"))).toBe(
+      true,
+    )
+    expect(
+      result.errors.some((error) => error.includes("docs/archive/index.md is stale")),
+    ).toBe(true)
+  })
+})

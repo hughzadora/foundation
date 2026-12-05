@@ -7,6 +7,7 @@
       "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@playwright/test": "1.65.2",
+        "ajv": "8.20.0",
         "dependency-cruiser": "18.9.0",
         "knip": "6.51.1",
         "oxfmt": "0.81.0",
@@ -14,6 +15,7 @@
         "turbo": "2.11.13",
         "typescript": "6.0.3",
         "vitest": "5.1.2",
+        "yaml": "2.9.1",
       },
     },
     "apps/web": {
@@ -34,7 +36,6 @@
         "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.3.1",
-        "tailwindcss": "4.3.5",
         "typescript": "6.0.3",
         "vite": "8.4.1",
       },
@@ -46,7 +47,6 @@
         "@base-ui/react": "1.9.0",
         "class-variance-authority": "0.7.1",
         "cn": "0.5.2",
-        "lucide-react": "1.87.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
       },
