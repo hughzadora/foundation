@@ -39,6 +39,5 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "packageManager": "bun@1.4.5",
-  "verify": "bun run format:check && bun run lint && bun run typecheck && bun run check:architecture && bun run check:unused && bun run check:docs && bun run test && bun run build && bun run test:e2e"
+  "packageManager": "bun@1.4.5"
 }
