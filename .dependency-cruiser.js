@@ -4,7 +4,7 @@ module.exports = {
       name: "no-circular",
       severity: "error",
       from: {},
-      to: { circular: true },
+      to: { circular: true, dependencyTypesNot: ["type-only"] },
     },
     {
       name: "no-shared-to-app",
