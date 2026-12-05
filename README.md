@@ -12,7 +12,6 @@ Requirements: Bun 1.4.5 and Node.js 22.12 or later.
 
 ```sh
 bun install --frozen-lockfile
-bun run setup:browser
 bun run dev
 ```
 
@@ -22,7 +21,7 @@ Run the complete local verification suite:
 bun run verify
 ```
 
-The verification command runs formatting, lint, type checking, workspace architecture and unused-code checks, unit tests, a production build, and Chromium browser tests against the production preview (not the development server). Browser coverage includes keyboard navigation, clipboard success and failure recovery, mobile overflow, and automated WCAG 2.2 A/AA checks on desktop and mobile. Playwright requires its supported browser and operating-system libraries. If the browser cannot launch because system libraries are missing, use the official Playwright OS dependency instructions for your platform; no custom browser runtime is included.
+The `verify` tiers below run formatting, lint, type checking, workspace architecture and unused-code checks, unit tests, security audit, and a production build without requiring Chromium. Playwright browser tests run separately against the production preview (not the development server). Browser coverage includes keyboard navigation, clipboard success and failure recovery, mobile overflow, and automated WCAG 2.2 A/AA checks on desktop and mobile. Playwright requires its supported browser and operating-system libraries. If the browser cannot launch because system libraries are missing, use the official Playwright OS dependency instructions for your platform; no custom browser runtime is included.
 
 Run `bun run format` to format source files with Oxfmt and Markdown with [rumdl](https://github.com/rvben/rumdl). `bun run format:check` checks both without rewriting files. `bun run lint` includes Markdown lint; run `bun run lint:markdown` to check Markdown on its own. Bun installs the pinned rumdl version with the other development dependencies. Lefthook runs staged-only format and lint checks before commits and Commitlint validates commit messages; the supported hook manager restores unstaged content before fixes are staged.
 
