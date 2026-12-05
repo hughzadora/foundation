@@ -6,7 +6,7 @@
   "trailingComma": "all",
   "sortTailwindcss": true,
   "ignorePatterns": [
-    "**/*.md",
+    "**/*.{md,markdown,mdown,mkd,mdwn,mdx}",
     "apps/web/src/routeTree.gen.ts",
     "**/node_modules/**",
     "**/dist/**",
