@@ -179,7 +179,18 @@ A project created from Foundation owns its code, configuration, data, infrastruc
 
 ## Status
 
-The runnable web starter has passed a fresh-clone install, the complete `bun run verify` suite, and `bun audit`. The repository is prepared for use as a GitHub Template Repository.
+Foundation is an experimental project template at version `0.1.0`; scaffold details and supported tooling may change as the template evolves. The runnable scaffold at [`61c98a1`](https://github.com/hughzadora/foundation/commit/61c98a1595107c3dfd5fa2010e3c393150864112) passed a clean frozen install and full local verification on Node.js 26.14.0 and Bun 1.4.5. The current `main` has since received documentation-only changes. No release tag or GitHub Release is published yet.
+
+## Product and documentation
+
+- [Product blueprint](docs/product.md) — optional starter for recording product intent, workflows, acceptance criteria, open decisions, and related Mermaid diagrams. Replace its examples with approved product decisions or remove it.
+- [Documentation index](docs/index.md) — canonical entry point for maintained project documentation.
+
+## Contributing and security
+
+Propose work through the [GitHub issue chooser](https://github.com/hughzadora/foundation/issues/new/choose), which provides feature, bug, and engineering-task forms. Pull requests should include scope and verification evidence; the [pull request template](.github/pull_request_template.md) shows the expected fields. Select checks based on issue scope and integration impact using the [verification tiers](#verification-tiers).
+
+Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/hughzadora/foundation/security/advisories/new). Do not post vulnerability details in a public issue.
 
 ## Companion skills
 
@@ -192,10 +203,7 @@ npx skills add hughzadora/foundation-skills --skill brainstorming --skill grilli
 
 These skills are optional. The starter works independently without an agent client, a Skills installation, or a Foundation service.
 
-## Notices
+## Notices and license
 
 - [Third-party notices](THIRD-PARTY-NOTICES.md) — application and browser-build license inventory and bundled notice files.
-
-## License
-
-[MIT](LICENSE).
+- [MIT license](LICENSE).
