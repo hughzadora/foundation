@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join, relative, sep } from "node:path"
-import Ajv from "ajv/dist/2020"
+import Ajv, { type SchemaObject } from "ajv/dist/2020"
 import { parse } from "yaml"
 
 type Status = "draft" | "active" | "archived"
@@ -83,7 +83,7 @@ function markdownTable(header: string[], rows: string[][]): string[] {
 function buildIndex(documents: Document[]): string {
   const active = documents
     .filter((document) => document.status === "active")
-    .sort(sortByTypeThenId)
+    .toSorted(sortByTypeThenId)
   return [
     indexHeader,
     "",
@@ -107,7 +107,7 @@ function buildIndex(documents: Document[]): string {
 function buildArchiveIndex(documents: Document[]): string {
   const archived = documents
     .filter((document) => document.status === "archived")
-    .sort(sortByTypeThenId)
+    .toSorted(sortByTypeThenId)
   return [
     indexHeader,
     "",
@@ -132,7 +132,7 @@ function buildArchiveIndex(documents: Document[]): string {
 export function validateDocs(input: DocsInput): DocsResult {
   const errors: string[] = []
   const ajv = new Ajv({ allErrors: true, strict: false })
-  const validateFrontmatter = ajv.compile(input.schema)
+  const validateFrontmatter = ajv.compile(input.schema as SchemaObject)
 
   const registry = input.registry as { reserved?: unknown }
   if (!registry || !Array.isArray(registry.reserved)) {
