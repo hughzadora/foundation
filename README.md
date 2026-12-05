@@ -181,7 +181,7 @@ When adopting this template, replace the Foundation name and project description
 
 ## Status
 
-Foundation is an experimental project template at version `0.1.0`; scaffold details and supported tooling may change as the template evolves. The runnable scaffold at [`61c98a1`](https://github.com/hughzadora/foundation/commit/61c98a1595107c3dfd5fa2010e3c393150864112) passed a clean frozen install and full local verification on Node.js 26.14.0 and Bun 1.4.5. The current `main` has since received documentation-only changes. No release tag or GitHub Release is published yet.
+Foundation is an experimental project template at version `0.1.0`; scaffold details and supported tooling may change as the template evolves. The runnable scaffold at [`61c98a1`](https://github.com/hughzadora/foundation/commit/61c98a1595107c3dfd5fa2010e3c393150864112) passed a clean frozen install and full local verification on Node.js 26.14.0 and Bun 1.4.5. No release tag or GitHub Release is published yet.
 
 ## Product and documentation
 
