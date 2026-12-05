@@ -1,10 +1,15 @@
 glob_matcher: doublestar
 
 pre-commit:
+  parallel: false
   jobs:
-    - name: format
-      glob: "**/*.{css,html,js,json,jsonc,markdown,md,mdown,mdx,mkd,mdwn,mjs,ts,tsx,yaml,yml}"
+    - name: format-source
+      glob: "**/*.{css,html,js,json,jsonc,mjs,ts,tsx,yaml,yml}"
       run: bun run --bun oxfmt --write {staged_files}
+      stage_fixed: true
+    - name: format-markdown
+      glob: "**/*.{markdown,md,mdown,mdx,mkd,mdwn}"
+      run: bun run --bun rumdl fmt {staged_files}
       stage_fixed: true
     - name: lint-source
       glob: "**/*.{js,jsx,mjs,ts,tsx}"
