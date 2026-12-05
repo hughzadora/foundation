@@ -24,6 +24,15 @@ bun run verify
 
 The verification command runs formatting, lint, type checking, unit tests, a production build, and Chromium browser tests against the production preview (not the development server). Browser coverage includes keyboard navigation, clipboard success and failure recovery, mobile overflow, and automated WCAG 2.2 A/AA checks on desktop and mobile. Playwright requires its supported browser and operating-system libraries. If the browser cannot launch because system libraries are missing, use the official Playwright OS dependency instructions for your platform; no custom browser runtime is included.
 
+Run the workspace architecture and unused-code checks independently when needed:
+
+```sh
+bun run check:architecture
+bun run check:unused
+```
+
+The architecture check enforces the current `apps/` → `packages/` dependency direction, rejects circular dependencies, and checks that imports resolve. Render a dependency graph with dependency-cruiser's native reporters when needed, for example `bunx depcruise --output-type mermaid --include-only '^apps/|^packages/' apps packages`. Knip checks unused source files, internal exports, and dependencies. Package exports are treated as public API by default; Knip can optionally report unused export subpaths when that policy is useful for a workspace. The shared UI workspace keeps shadcn's `./hooks/*` export mapping so generated hooks have a supported import path; Knip reports a configuration hint for this mapping until the first hook file is generated. Both tools use static analysis, so dynamically loaded modules and runtime-generated references may need an explicitly justified configuration update.
+
 ## Workspace
 
 ```text

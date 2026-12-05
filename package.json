@@ -15,12 +15,16 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "test:e2e": "turbo test:e2e",
-    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build && bun run test:e2e",
+    "check:architecture": "depcruise apps packages",
+    "check:unused": "knip",
+    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run check:architecture && bun run check:unused && bun run test && bun run build && bun run test:e2e",
     "setup:browser": "playwright install chromium --only-shell"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
+    "dependency-cruiser": "18.9.0",
+    "knip": "6.51.1",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "turbo": "2.11.13",
