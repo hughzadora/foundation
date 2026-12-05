@@ -15,7 +15,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Run the complete local verification suite:
+For local verification, choose the [tier](#verification-tiers) that covers the change. The complete suite is available via:
 
 ```sh
 bun run verify
@@ -29,8 +29,17 @@ Run `bun run format` to format source files with Oxfmt and Markdown with [rumdl]
 
 - `bun run verify:fast` runs formatting, source and Markdown lint, type checks, and workspace and script unit tests. It does not require a browser.
 - `bun run verify:affected` uses Turbo's affected package scope, then runs repository-wide formatter, script, architecture, unused-code, and documentation checks.
-- `bun run verify` runs the fast checks, full architecture/unused-code/docs checks, `bun audit`, and the production build. Run this tier once on a review-ready candidate.
+- `bun run verify` runs the fast checks, full architecture/unused-code/docs checks, `bun audit`, and the production build. Choose this tier when the parent integration scope or the stated risk of an independent change warrants full coverage. It is not the default for every child issue or PR.
 - `bun run test:e2e` runs Playwright against the production preview for material UI or user-journey changes, or when acceptance explicitly requires it. Reuse an installed browser; `bun run setup:browser` is an explicit one-time setup. If required locally and unavailable, use CI as a fallback.
+
+Select checks from the issue's native GitHub relationships, approved scope, change impact, acceptance criteria, and evidence freshness. Required branch checks always apply. Record checks run or reused with the candidate SHA, and explain any skipped checks.
+
+- **Documentation-only child:** use `bun run check:docs` and `bun run lint:markdown` as applicable; do not default to the application suite.
+- **Shared-contract child:** test the contract and affected callers. If the approved contract must change, pause until the parent records its decision, affected issues, and which evidence is stale.
+- **Parent integration:** combine checks across included deliverables and their interfaces on the integration candidate. Child results apply to their own SHAs and do not replace integration evidence. The parent owns shared contracts, delivery order, downstream impact, and integration acceptance.
+- **Independent high-risk work:** explain why focused checks are insufficient before escalating to the full suite, for example for a shared runtime upgrade with weak isolated coverage.
+
+For multi-step work, keep the harness-native TODO current. The parent issue keeps a short handoff summary linking completed and remaining children, the current and next item, blockers, and the latest candidate and check evidence. Each child owns its acceptance and detailed evidence. Use parent/sub-issue links for ownership and `blocked-by` only for real execution dependencies. TODO status is not completion evidence.
 
 For one application's scoped checks, pass a Turbo filter, for example `bun run turbo lint typecheck test build --filter=web`. Run the workspace architecture and unused-code checks independently when needed:
 
