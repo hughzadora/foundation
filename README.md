@@ -105,6 +105,16 @@ gh pr view "$pr" -R "$repo" --json baseRefName,headRefOid,closingIssuesReference
 
 Set `pr` to the URL printed by `gh pr create`. Verify that `headRefOid` matches the tested commit and the closing reference points to the originating issue, and confirm the PR appears in the issue's Development section rather than only in a text mention. Inspect required checks with `gh pr checks "$pr" -R "$repo" --required`; no reported checks is not a pass. After an authorized merge, confirm the PR is `MERGED`, record the merge SHA, and recheck the issue state with `gh issue view`. Keep decisions, evidence, and blockers in the issue.
 
+Maintain the pull request's own metadata too, not only the issue's. Issue Type and Issue Fields stay on the issue: GitHub exposes neither on a `PullRequest`, and `gh pr edit` has no `--type` or field flags, so a label must not be substituted for them. The PR's applicable metadata is its auxiliary labels, milestone, assignees, reviewers, and closing issue link. Reuse the issue's `area:*` and `scope:*` labels, mirror the milestone when the change belongs to it, and assign or request review only for real ownership:
+
+```sh
+gh pr edit "$pr" -R "$repo" --add-label "$area_label" --add-label "$scope_label" --milestone "$milestone" --add-assignee "$owner" --add-reviewer "$reviewer"
+gh pr view "$pr" -R "$repo" --json labels,milestone,assignees,reviewRequests,reviewDecision,closingIssuesReferences,statusCheckRollup
+```
+
+Read the metadata back. No reviewer requested, a pending review request, and an empty `reviewDecision` are different states, and none of them is a pass. An empty label, milestone, or assignee is a gap when the task calls for one; do not fill a field just to have a value.
+
+
 For metadata that has no suitable high-level `gh` command, use the documented endpoint with `gh api` and verify the result with a fresh read. For example, the Issues REST endpoint accepts a repository-local milestone number with `gh api --method PATCH "repos/$repo/issues/$issue" -F "milestone=$milestone_number"`; prefer `gh issue edit --milestone` when it is available. Foundation disables the repository Projects feature. A consumer repository administrator may choose to do the same with `gh repo edit "$repo" --enable-projects=false` and verify it with `gh api "repos/$repo" --jq .has_projects`. Using this template does not silently change consumer repository settings.
 
 ## Template version
