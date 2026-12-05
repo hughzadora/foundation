@@ -4,6 +4,6 @@
 
 Active documents. Read this first, then only the documents relevant to the task. Archived documents live under `docs/archive/` and are listed in [the archive index](./archive/index.md).
 
-| Type  | ID                                         | Title                   | Updated    |
-| ----- | ------------------------------------------ | ----------------------- | ---------- |
+| Type | ID | Title | Updated |
+| --- | --- | --- | --- |
 | guide | [documentation](./guides/documentation.md) | Documentation lifecycle | 2026-12-05 |

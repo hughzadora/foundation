@@ -4,5 +4,5 @@
 
 Superseded or retired documents, kept for history. Do not treat these as current requirements. Read them only when supersession or decision history is needed.
 
-| Type | ID  | Title | Superseded by | Updated |
-| ---- | --- | ----- | ------------- | ------- |
+| Type | ID | Title | Superseded by | Updated |
+| --- | --- | --- | --- | --- |

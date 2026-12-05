@@ -1,7 +1,7 @@
+import { spawnSync } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 import Ajv, { type SchemaObject } from "ajv/dist/2020"
-import { format } from "oxfmt"
 import { parse } from "yaml"
 
 type Status = "draft" | "active" | "archived"
@@ -82,11 +82,19 @@ function markdownTable(header: string[], rows: string[][]): string[] {
   ]
 }
 
-async function formatIndex(path: string, markdown: string): Promise<string> {
-  const { code, errors } = await format(path, markdown)
-  if (errors.length > 0)
-    throw new Error(`${path}: ${errors.map(({ message }) => message).join("; ")}`)
-  return code
+function formatIndex(path: string, markdown: string): string {
+  const result = spawnSync(
+    "bun",
+    ["run", "rumdl", "fmt", "--silent", "--stdin-filename", path, "-"],
+    { cwd: join(import.meta.dirname, "../.."), encoding: "utf8", input: markdown },
+  )
+  if (result.error) {
+    throw new Error(`could not run rumdl for ${path}: ${result.error.message}`)
+  }
+  if (result.status !== 0) {
+    throw new Error(`rumdl failed to format ${path}: ${result.stderr || result.stdout}`)
+  }
+  return result.stdout
 }
 
 function buildIndex(documents: Document[]): string {
@@ -138,10 +146,7 @@ function buildArchiveIndex(documents: Document[]): string {
   ].join("\n")
 }
 
-export async function validateDocs(
-  input: DocsInput,
-  { checkIndexes = true } = {},
-): Promise<DocsResult> {
+export function validateDocs(input: DocsInput, { checkIndexes = true } = {}): DocsResult {
   const errors: string[] = []
   const ajv = new Ajv({ allErrors: true, strict: false })
   const validateFrontmatter = ajv.compile(input.schema as SchemaObject)
@@ -257,10 +262,8 @@ export async function validateDocs(
     for (const id of chain) visited.add(id)
   }
 
-  const [index, archiveIndex] = await Promise.all([
-    formatIndex("docs/index.md", buildIndex(documents)),
-    formatIndex("docs/archive/index.md", buildArchiveIndex(documents)),
-  ])
+  const index = formatIndex("docs/index.md", buildIndex(documents))
+  const archiveIndex = formatIndex("docs/archive/index.md", buildArchiveIndex(documents))
   if (checkIndexes && input.index !== index) {
     errors.push("docs/index.md is stale; run `bun run docs:index` to regenerate it")
   }

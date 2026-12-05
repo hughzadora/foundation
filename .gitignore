@@ -15,6 +15,7 @@ __unconfig*
 todos.json
 
 .turbo
+.rumdl_cache
 
 *.tsbuildinfo
 
