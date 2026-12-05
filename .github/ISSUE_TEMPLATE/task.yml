@@ -1,6 +1,7 @@
 name: Engineering task
 description: Track a bounded maintenance, tooling, or documentation change.
 title: "chore: "
+type: Task
 body:
   - type: textarea
     id: context

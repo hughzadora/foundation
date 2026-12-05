@@ -35,19 +35,56 @@ The architecture check enforces the current `apps/` → `packages/` dependency d
 
 ## GitHub workflow
 
-Use the GitHub Issue as the task record. The repository provides feature, bug, and engineering-task forms for GitHub's issue chooser and a pull request template. In the terminal, supply the issue title and Markdown body directly; do not rely on `gh issue create` to render YAML forms. No GitHub Projects board, Projects token scope, or desktop app is needed.
+Use the GitHub Issue as the task record. The repository provides feature, bug, and engineering-task forms for GitHub's issue chooser and a pull request template. Each form sets a native Issue Type (`Feature`, `Bug`, `Task`). In the terminal, supply the issue title and Markdown body directly; do not rely on `gh issue create` to render YAML forms. Express type, priority, and workstream through native Issue Type and Issue Fields, relationships through sub-issue and blocked-by/blocking links, and active work through a linked branch. Labels are auxiliary classification only. No GitHub Projects board, Projects token scope, or desktop app is needed.
 
 Run the examples from a checkout of your repository. Set `repo` to its `OWNER/REPO`, `issue` to the actual issue number, `base` to the intended target branch, and `branch` to a task branch name. For a new issue, set `title` to the issue title and `issue_body` to the path to its Markdown body.
 
 ```sh
 gh issue list -R "$repo"
-gh label list -R "$repo"
 gh api --paginate "repos/$repo/milestones?state=open" --jq '.[] | {number, title}'
-gh issue create -R "$repo" --title "$title" --body-file "$issue_body"
-gh issue view "$issue" -R "$repo" --json url,state,labels,milestone
+gh issue create -R "$repo" --title "$title" --body-file "$issue_body" --type Feature
+gh issue view "$issue" -R "$repo" --json number,url,state,issueType,labels,milestone
 ```
 
-Write the problem, scope, and acceptance criteria in the issue body. Use `--label` and `--milestone` with `gh issue create`, or `gh issue edit --add-label` and `--milestone` for an existing issue. The feature and bug forms use `enhancement` and `bug`; the task form does not require a label. If either standard label is missing in a consumer repository, an authorized maintainer can create the missing label with `gh label create enhancement -R "$repo"` or `gh label create bug -R "$repo"`. Use existing area and priority labels only where the project already uses them.
+Write the problem, scope, and acceptance criteria in the issue body. Set the type with `--type Feature|Bug|Task` and the milestone with `--milestone`. For relationships, use the flag that matches the command: `gh issue create` accepts `--parent`, `--blocked-by`, and `--blocking`; `gh issue edit` accepts `--parent`, `--add-sub-issue`, `--add-blocked-by`, and `--add-blocking`. Set repository Issue Fields such as priority and workstream with the GraphQL mutation below. Labels remain auxiliary (for example area or scope) and must not stand in for type, fields, or relationships.
+
+Issue Type IDs and Issue Field option IDs are repository-scoped, so read them before writing. The mutations need the issue's node ID (`gh api "repos/$repo/issues/$issue" --jq .node_id`):
+
+```sh
+gh api graphql -f query='query($owner:String!,$name:String!){
+  repository(owner:$owner,name:$name){
+    issueTypes(first:20){nodes{id name isEnabled}}
+    issueFields(first:20){nodes{__typename ... on IssueFieldSingleSelect{id name options{id name}}}}
+  }
+}' -f owner="${repo%/*}" -f name="${repo#*/}"
+
+gh api graphql -f query='mutation($i:ID!,$t:ID!,$f:ID!,$o:ID!){
+  updateIssueIssueType(input:{issueId:$i,issueTypeId:$t}){issue{number issueType{name}}}
+  setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{number}}
+}' -f i="$issue_node_id" -f t="$issue_type_id" -f f="$field_id" -f o="$option_id"
+```
+
+Verify native metadata and relationships by reading them back; an empty `issueType` or missing field values are gaps, not defaults. Record the sub-issue, parent, and blocked-by/blocking links that actually apply — an independent issue legitimately has none.
+
+```sh
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){
+  repository(owner:$o,name:$r){issue(number:$n){
+    number issueType{name}
+    issueFieldValues(first:10){nodes{__typename ... on IssueFieldSingleSelectValue{field{... on IssueFieldSingleSelect{name}} name}}}
+    parent{number} subIssues(first:10){nodes{number}}
+    blockedBy(first:10){nodes{number repository{nameWithOwner}}}
+    blocking(first:10){nodes{number repository{nameWithOwner}}}
+    linkedBranches(first:10){nodes{ref{name}}}
+  }}
+}' -f o="${repo%/*}" -f r="${repo#*/}" -F n="$issue"
+```
+
+Sub-issue and blocked-by/blocking links work across repositories; pass an issue URL when the target is in another repository. Create a sub-issue only when a real parent-child hierarchy exists, not merely to pair related work. Use the GraphQL `addSubIssue` and `addBlockedBy` mutations only where the CLI cannot express the link. Once a PR connects, `linkedBranches` may become empty (observed in this project, not a documented guarantee), so establish the Issue → PR link from the issue's `ConnectedEvent` and confirm the PR targets it with `closingIssuesReferences` plus the verified head SHA:
+
+```sh
+gh api "repos/$repo/issues/$issue/timeline" --paginate --jq '.[] | select(.event=="connected") | {type:.subject.type, number:.subject.number, state:.subject.state}'
+gh pr view "$pr" -R "$repo" --json headRefOid,closingIssuesReferences --jq '{head:.headRefOid, closes:[.closingIssuesReferences[].url]}'
+```
 
 Check for an existing linked branch with `gh issue develop "$issue" -R "$repo" --list`. To resume an existing task in the same repository, set `branch` to the listed branch name, run `git fetch origin`, then `git switch "$branch"` (or `git switch --track "origin/$branch"` if it does not exist locally). If no task branch exists, create one before implementing the change:
 
@@ -66,7 +103,16 @@ gh pr create -R "$repo" --base "$base" --head "$branch" --title "$pr_title" --bo
 gh pr view "$pr" -R "$repo" --json baseRefName,headRefOid,closingIssuesReferences,statusCheckRollup,state,mergeCommit
 ```
 
-Set `pr` to the URL printed by `gh pr create`. Verify that `headRefOid` matches the tested commit and the closing reference points to the originating issue. Inspect required checks with `gh pr checks "$pr" -R "$repo" --required`; no reported checks is not a pass. After an authorized merge, confirm the PR is `MERGED`, record the merge SHA, and recheck the issue state with `gh issue view`. Keep decisions, evidence, and blockers in the issue.
+Set `pr` to the URL printed by `gh pr create`. Verify that `headRefOid` matches the tested commit and the closing reference points to the originating issue, and confirm the PR appears in the issue's Development section rather than only in a text mention. Inspect required checks with `gh pr checks "$pr" -R "$repo" --required`; no reported checks is not a pass. After an authorized merge, confirm the PR is `MERGED`, record the merge SHA, and recheck the issue state with `gh issue view`. Keep decisions, evidence, and blockers in the issue.
+
+Maintain the pull request's own metadata too, not only the issue's. Issue Type and Issue Fields stay on the issue: GitHub exposes neither on a `PullRequest`, and `gh pr edit` has no `--type` or field flags, so a label must not be substituted for them. The PR's applicable metadata is its auxiliary labels, milestone, assignees, reviewers, and closing issue link. Reuse the issue's `area:*` and `scope:*` labels, mirror the milestone when the change belongs to it, and assign or request review only for real ownership:
+
+```sh
+gh pr edit "$pr" -R "$repo" --add-label "$area_label" --add-label "$scope_label" --milestone "$milestone" --add-assignee "$owner" --add-reviewer "$reviewer"
+gh pr view "$pr" -R "$repo" --json labels,milestone,assignees,reviewRequests,reviewDecision,closingIssuesReferences,statusCheckRollup
+```
+
+Read the metadata back. No reviewer requested, a pending review request, and an empty `reviewDecision` are different states, and none of them is a pass. An empty label, milestone, or assignee is a gap when the task calls for one; do not fill a field just to have a value.
 
 For metadata that has no suitable high-level `gh` command, use the documented endpoint with `gh api` and verify the result with a fresh read. For example, the Issues REST endpoint accepts a repository-local milestone number with `gh api --method PATCH "repos/$repo/issues/$issue" -F "milestone=$milestone_number"`; prefer `gh issue edit --milestone` when it is available. Foundation disables the repository Projects feature. A consumer repository administrator may choose to do the same with `gh repo edit "$repo" --enable-projects=false` and verify it with `gh api "repos/$repo" --jq .has_projects`. Using this template does not silently change consumer repository settings.
 
