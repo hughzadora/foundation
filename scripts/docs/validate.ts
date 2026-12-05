@@ -194,14 +194,26 @@ export function validateDocs(input: DocsInput): DocsResult {
   }
 
   for (const document of documents) {
+    if (document.superseded_by && document.status !== "archived") {
+      errors.push(
+        `${document.path}: a superseded document must be archived (status "archived" under docs/archive/), but it is "${document.status}"`,
+      )
+    }
     for (const target of document.supersedes) {
       const replaced = byId.get(target)
       if (!replaced) {
         errors.push(`${document.path}: supersedes unknown id "${target}"`)
-      } else if (replaced.superseded_by !== document.id) {
-        errors.push(
-          `${document.path}: supersedes "${target}", but ${replaced.path} does not set superseded_by: ${document.id}`,
-        )
+      } else {
+        if (replaced.superseded_by !== document.id) {
+          errors.push(
+            `${document.path}: supersedes "${target}", but ${replaced.path} does not set superseded_by: ${document.id}`,
+          )
+        }
+        if (replaced.status !== "archived") {
+          errors.push(
+            `${document.path}: supersedes "${target}", but ${replaced.path} is "${replaced.status}", not archived`,
+          )
+        }
       }
     }
     if (document.superseded_by) {

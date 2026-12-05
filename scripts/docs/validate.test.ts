@@ -163,6 +163,54 @@ describe("validateDocs", () => {
     expect(errors).toEqual([])
   })
 
+  it("rejects superseding a document that is still active", () => {
+    const errors = errorsFor({
+      files: [
+        {
+          path: "old.md",
+          text: doc({
+            ...base,
+            id: "old",
+            title: "Old",
+            superseded_by: "new",
+          }),
+        },
+        {
+          path: "new.md",
+          text: doc({ ...base, id: "new", title: "New", supersedes: ["old"] }),
+        },
+      ],
+    })
+    expect(
+      errors.some((error) =>
+        error.includes('supersedes "old", but old.md is "active", not archived'),
+      ),
+    ).toBe(true)
+  })
+
+  it("rejects a superseded document that was never archived", () => {
+    const errors = errorsFor({
+      files: [
+        {
+          path: "old.md",
+          text: doc({
+            ...base,
+            id: "old",
+            title: "Old",
+            superseded_by: "new",
+          }),
+        },
+      ],
+    })
+    expect(
+      errors.some((error) =>
+        error.includes(
+          'a superseded document must be archived (status "archived" under docs/archive/), but it is "active"',
+        ),
+      ),
+    ).toBe(true)
+  })
+
   it("rejects a supersedes reference to an unknown id", () => {
     const errors = errorsFor({
       files: [
