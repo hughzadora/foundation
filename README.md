@@ -79,11 +79,11 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){
 }' -f o="${repo%/*}" -f r="${repo#*/}" -F n="$issue"
 ```
 
-Sub-issues are same-repository only; blocked-by/blocking may cross repositories. Use the GraphQL `addSubIssue` and `addBlockedBy` mutations only where the CLI cannot express the link. Once a PR is connected GitHub may clear `linkedBranches`, so confirm the Development link from the issue timeline or the branch's associated PRs:
+Sub-issue and blocked-by/blocking links work across repositories; pass an issue URL when the target is in another repository. Create a sub-issue only when a real parent-child hierarchy exists, not merely to pair related work. Use the GraphQL `addSubIssue` and `addBlockedBy` mutations only where the CLI cannot express the link. Once a PR connects, `linkedBranches` may become empty (observed in this project, not a documented guarantee), so establish the Issue → PR link from the issue's `ConnectedEvent` and confirm the PR targets it with `closingIssuesReferences` plus the verified head SHA:
 
 ```sh
 gh api "repos/$repo/issues/$issue/timeline" --paginate --jq '.[] | select(.event=="connected") | {type:.subject.type, number:.subject.number, state:.subject.state}'
-gh api graphql -f query='query($o:String!,$r:String!,$b:String!){repository(owner:$o,name:$r){ref(qualifiedName:$b){name associatedPullRequests(first:5){nodes{number state url}}}}}' -f o="${repo%/*}" -f r="${repo#*/}" -f b="refs/heads/$branch"
+gh pr view "$pr" -R "$repo" --json headRefOid,closingIssuesReferences --jq '{head:.headRefOid, closes:[.closingIssuesReferences[].url]}'
 ```
 
 Check for an existing linked branch with `gh issue develop "$issue" -R "$repo" --list`. To resume an existing task in the same repository, set `branch` to the listed branch name, run `git fetch origin`, then `git switch "$branch"` (or `git switch --track "origin/$branch"` if it does not exist locally). If no task branch exists, create one before implementing the change:
