@@ -114,7 +114,6 @@ gh pr view "$pr" -R "$repo" --json labels,milestone,assignees,reviewRequests,rev
 
 Read the metadata back. No reviewer requested, a pending review request, and an empty `reviewDecision` are different states, and none of them is a pass. An empty label, milestone, or assignee is a gap when the task calls for one; do not fill a field just to have a value.
 
-
 For metadata that has no suitable high-level `gh` command, use the documented endpoint with `gh api` and verify the result with a fresh read. For example, the Issues REST endpoint accepts a repository-local milestone number with `gh api --method PATCH "repos/$repo/issues/$issue" -F "milestone=$milestone_number"`; prefer `gh issue edit --milestone` when it is available. Foundation disables the repository Projects feature. A consumer repository administrator may choose to do the same with `gh repo edit "$repo" --enable-projects=false` and verify it with `gh api "repos/$repo" --jq .has_projects`. Using this template does not silently change consumer repository settings.
 
 ## Template version
