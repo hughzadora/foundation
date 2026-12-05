@@ -6,7 +6,7 @@ import { readDocsInput, validateDocs } from "./docs/validate"
 const docsRoot = join(import.meta.dirname, "..", "docs")
 
 const write = process.argv.includes("--write")
-const result = await validateDocs(readDocsInput(docsRoot), { checkIndexes: !write })
+const result = validateDocs(readDocsInput(docsRoot), { checkIndexes: !write })
 
 if (result.errors.length > 0) {
   console.error(`docs: ${result.errors.length} problem(s)`)
